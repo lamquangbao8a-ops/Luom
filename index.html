@@ -86,7 +86,7 @@
         <span id="hudCombo" class="hidden text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-white">x2</span>
       </div>
       <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-stone-950/55 border border-amber-100/15 backdrop-blur-sm text-[11px] font-semibold text-amber-100">
-        <span id="hudStage">Màn 1/10</span>
+        <span id="hudStage">Màn 1/30</span>
         <span class="text-stone-400">•</span>
         <span id="hudStars" class="text-yellow-300">★ 0</span>
         <span class="text-stone-400">•</span>
@@ -217,13 +217,13 @@
   <div id="startOverlay" class="absolute inset-0 z-30 flex items-center justify-center p-4 bg-stone-950/35 backdrop-blur-[2px]">
     <div class="max-w-md w-full rounded-3xl bg-stone-900/90 border border-amber-200/30 p-6 text-center shadow-2xl">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-xs font-bold mb-3">
-        🌾 CÁNH ĐỒNG LÚA MÌ • 10 MÀN CHƠI
+        🌾 CÁNH ĐỒNG LÚA MÌ • 30 MÀN CHƠI
       </div>
       <h1 class="text-3xl sm:text-4xl font-black tracking-tight bg-gradient-to-r from-yellow-200 via-amber-300 to-orange-400 bg-clip-text text-transparent">
         CHÚ BÉ LƯỢM<br>2D
       </h1>
       <p class="mt-2.5 text-xs sm:text-sm text-amber-50/90 leading-relaxed">
-        Ca-lô đội lệch, cái xắc xinh xinh, thoăn thoắt băng qua <strong class="text-yellow-300">10 cánh đồng lúa mì</strong>! Lượm sao, né chướng ngại vật, tung chiêu có hoạt ảnh rực rỡ và đánh bại <strong class="text-orange-300">10 Boss</strong>!
+        Ca-lô đội lệch, cái xắc xinh xinh, thoăn thoắt băng qua <strong class="text-yellow-300">30 cánh đồng lúa mì</strong>! Lượm sao, né chướng ngại vật, tung chiêu có hoạt ảnh rực rỡ và đánh bại <strong class="text-orange-300">30 Boss</strong>!
       </p>
 
       <div class="mt-4 grid grid-cols-2 gap-2 text-left text-[11px] text-amber-100/90 bg-stone-950/60 p-3 rounded-2xl border border-amber-200/15">
@@ -310,7 +310,7 @@
         </div>
         <div class="p-3 rounded-2xl bg-stone-950/70 border border-amber-200/15">
           <div class="text-[10px] text-amber-200/70 uppercase font-bold">Boss đã hạ</div>
-          <div id="endBosses" class="text-lg font-black text-orange-300">0 / 10</div>
+          <div id="endBosses" class="text-lg font-black text-orange-300">0 / 30</div>
         </div>
       </div>
 
@@ -557,6 +557,47 @@
         isNight: true, accent: '#fde047'
       }
     ];
+
+
+    // 20 NEW HARDER STAGES (Stages 11 -> 30)
+    const EXTRA_STAGE_DEFS = [
+      ['Cánh Đồng Gió Xoáy', 'QUÁI VẬT BÙ NHÌN THÉP', '#0f172a', '#1e3a8a', '#38bdf8', '#fde047', '#1e40af', '#ca8a04', '#9a3412', '#facc15', '#172554', '#0284c7', true, '#38bdf8'],
+      ['Cánh Đồng Mưa Đỏ', 'MÁY GẶT HUYẾT LONG', '#450a0a', '#7f1d1d', '#ef4444', '#fca5a5', '#7f1d1d', '#b91c1c', '#450a0a', '#f97316', '#2a0808', '#dc2626', true, '#f87171'],
+      ['Cánh Đồng Lục Bảo', 'QUẠ ĐEN ĐẠI TƯỚNG', '#022c22', '#065f46', '#10b981', '#fef08a', '#064e3b', '#047857', '#065f46', '#a3e635', '#022c22', '#10b981', false, '#34d399'],
+      ['Cánh Đồng Hổ Phách', 'CỐI XAY BÃO LỬA', '#451a03', '#b45309', '#f59e0b', '#fef9c3', '#92400e', '#d97706', '#78350f', '#fde047', '#3b1d0a', '#d97706', false, '#fbbf24'],
+      ['Cánh Đồng Băng Tuyết', 'GẤU BĂNG VƯƠNG QUỐC', '#082f49', '#0369a1', '#bae6fd', '#f0f9ff', '#38bdf8', '#7dd3fc', '#64748b', '#e0f2fe', '#0c4a6e', '#38bdf8', false, '#7dd3fc'],
+      ['Cánh Đồng Sấm Chớp', 'LÔI THẦN ĐỒNG LÚA', '#020617', '#312e81', '#6366f1', '#fde047', '#1e1b4b', '#4338ca', '#312e81', '#facc15', '#0f172a', '#6366f1', true, '#818cf8'],
+      ['Cánh Đồng Mật Vàng', 'ONG CHÚA THIÊN HÀ', '#713f12', '#ca8a04', '#fef08a', '#fffbeb', '#a16207', '#eab308', '#854d0e', '#fde047', '#422006', '#eab308', false, '#fde047'],
+      ['Cánh Đồng Nguyệt Thực', 'ÁNH TRĂNG HẮC ÁM', '#09090b', '#3b0764', '#9333ea', '#e9d5ff', '#2e1065', '#6b21a8', '#581c87', '#d8b4fe', '#18181b', '#a855f7', true, '#c084fc'],
+      ['Cánh Đồng Dung Nham', 'RỒNG ĐẤT NUNG CHẢY', '#1c1917', '#7c2d12', '#ea580c', '#fde047', '#431407', '#9a3412', '#7c2d12', '#fb923c', '#1c1917', '#ea580c', true, '#fb923c'],
+      ['Cánh Đồng Thiên Thanh', 'PHƯỢNG HOÀNG LAM', '#083344', '#0e7490', '#67e8f9', '#ecfeff', '#155e75', '#0891b2', '#0e7490', '#fde047', '#083344', '#06b6d4', false, '#22d3ee'],
+      ['Cánh Đồng Cực Quang', 'HỘ VỆ CỰC QUANG', '#022c22', '#1d4ed8', '#a855f7', '#fef08a', '#064e3b', '#3b82f6', '#4c1d95', '#5eead4', '#0f172a', '#14b8a6', true, '#2dd4bf'],
+      ['Cánh Đồng Sao Băng', 'VUA SAO BĂNG', '#020617', '#1e1b4b', '#f43f5e', '#fde047', '#312e81', '#be123c', '#881337', '#fbbf24', '#09090b', '#f43f5e', true, '#fb7185'],
+      ['Cánh Đồng Vạn Kiếm', 'CHIẾN THẦN BÙ NHÌN', '#1f2937', '#4b5563', '#f59e0b', '#fef3c7', '#374151', '#6b7280', '#78350f', '#fbbf24', '#111827', '#f59e0b', false, '#fbbf24'],
+      ['Cánh Đồng Huyền Tinh', 'MẮT THẦN KIM CƯƠNG', '#172554', '#1e40af', '#60a5fa', '#e0f2fe', '#1e3a8a', '#2563eb', '#1d4ed8', '#93c5fd', '#0f172a', '#3b82f6', true, '#60a5fa'],
+      ['Cánh Đồng Hắc Long', 'HẮC LONG ĐẠI ĐẾ', '#09090b', '#27272a', '#dc2626', '#fca5a5', '#18181b', '#3f3f46', '#7f1d1d', '#ef4444', '#09090b', '#dc2626', true, '#ef4444'],
+      ['Cánh Đồng Hoàng Kim', 'THẦN MẶT TRỜI RỰC RỠ', '#92400e', '#d97706', '#fef08a', '#ffffff', '#b45309', '#f59e0b', '#a16207', '#fef08a', '#78350f', '#facc15', false, '#fef08a'],
+      ['Cánh Đồng Vũ Trụ', 'CHÚA TỂ NGÂN HÀ', '#020617', '#2e1065', '#ec4899', '#fef08a', '#1e1b4b', '#6d28d9', '#831843', '#38bdf8', '#020617', '#ec4899', true, '#f472b6'],
+      ['Cánh Đồng Hỗn Mang', 'MA THẦN BÃO TÁP', '#1a0b2e', '#581c87', '#f97316', '#fde047', '#3b0764', '#9a3412', '#7c2d12', '#fbbf24', '#0f051a', '#f97316', true, '#fb923c'],
+      ['Cánh Đồng Vĩnh Hằng', 'THÁNH QUANG CỔ ĐẠI', '#0c4a6e', '#0284c7', '#fef9c3', '#ffffff', '#0369a1', '#eab308', '#ca8a04', '#fef08a', '#082f49', '#fde047', false, '#fef08a'],
+      ['ĐỈNH CAO HUYỀN THOẠI', 'ĐẠI ĐẾ LÚA VÀNG TỐI THƯỢNG', '#2e1065', '#be123c', '#facc15', '#ffffff', '#7e22ce', '#f97316', '#b45309', '#fef08a', '#1e0a3c', '#fde047', true, '#fef08a']
+    ];
+    let _prevDist = 3880;
+    EXTRA_STAGE_DEFS.forEach((d, idx) => {
+      _prevDist += 460 + idx * 18;
+      STAGES.push({
+        name: d[0],
+        bossName: d[1],
+        bossDist: _prevDist,
+        bossHp: 620 + idx * 105,
+        skyTop: d[2], skyMid: d[3], skyBot: d[4],
+        sunCol: d[5], sunGlow: 'rgba(254, 240, 138, 0.55)',
+        hill1: d[6], hill2: d[7],
+        wheatBack: d[8], wheatFront: d[9],
+        ground: d[10], grass: d[11],
+        isNight: d[12], accent: d[13]
+      });
+    });
 
     // =========================================================================
     // STATE
@@ -994,7 +1035,7 @@
       if (victory) {
         badge.textContent = 'CHIẾN THẮNG';
         badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-black uppercase mb-2 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
-        title.textContent = 'HOÀN THÀNH 10 CÁNH ĐỒNG!';
+        title.textContent = 'CHINH PHỤC CẢ 30 CÁNH ĐỒNG!';
       } else {
         badge.textContent = 'KẾT THÚC';
         badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-black uppercase mb-2 bg-rose-500/20 text-rose-300 border border-rose-400/40';
@@ -1091,7 +1132,7 @@
         targetX: cw - Math.min(190, cw * 0.22),
         y: groundY - 165,
         baseY: groundY - 165,
-        r: game.stageIdx === 9 ? 68 : 58,
+        r: game.stageIdx === 29 ? 76 : (game.stageIdx >= 20 ? 68 : (game.stageIdx >= 10 ? 63 : 58)),
         hp: st.bossHp,
         maxHp: st.bossHp,
         attackTimer: 1.75,
@@ -1422,7 +1463,7 @@
             game.boss = null;
             if (game.stageIdx < STAGES.length - 1) {
               game.stageIdx++;
-              game.speed += 32;
+              game.speed = Math.min(485, game.speed + 12);
               showBanner(`MÀN ${game.stageIdx + 1}: ${STAGES[game.stageIdx].name.toUpperCase()}`, 2.4);
             } else {
               endGame(true);
@@ -1438,35 +1479,47 @@
             bs.y = bs.baseY + Math.sin(bs.bob) * (55 + (bs.stage % 3) * 14);
             bs.attackTimer -= dt;
             if (bs.attackTimer <= 0) {
-              bs.attackTimer = Math.max(1.0, (enraged ? 1.2 : 1.8) - bs.stage * 0.08);
+              const tier = Math.floor(bs.stage / 10);
+              bs.attackTimer = Math.max(0.68, (enraged ? 1.15 : 1.7) - bs.stage * 0.032);
               bs.pattern = (bs.pattern + 1) % 3;
               if (bs.pattern === 0) {
                 const ang = Math.atan2(py - bs.y, px - bs.x);
-                const spread = bs.stage >= 2 ? [-0.24, 0, 0.24] : [-0.14, 0.14];
+                const spread = bs.stage >= 20
+                  ? [-0.36, -0.18, 0, 0.18, 0.36]
+                  : bs.stage >= 10
+                    ? [-0.30, -0.10, 0.10, 0.30]
+                    : bs.stage >= 2
+                      ? [-0.24, 0, 0.24]
+                      : [-0.14, 0.14];
+                const bSpd = Math.min(540, 345 + bs.stage * 9 + (enraged ? 45 : 0));
                 for (const da of spread) {
                   game.enemyBullets.push({
                     x: bs.x - bs.r * 0.6,
                     y: bs.y,
-                    vx: Math.cos(ang + da) * (350 + bs.stage * 18),
-                    vy: Math.sin(ang + da) * (350 + bs.stage * 18),
-                    r: 10,
-                    color: '#f43f5e'
+                    vx: Math.cos(ang + da) * bSpd,
+                    vy: Math.sin(ang + da) * bSpd,
+                    r: tier >= 2 ? 12 : 10,
+                    color: tier >= 2 ? '#fde047' : '#f43f5e'
                   });
                 }
               } else if (bs.pattern === 1) {
-                game.enemyBullets.push({ x: bs.x - bs.r * 0.5, y: groundY - 24, vx: -420, vy: 0, r: 14, color: '#ef4444' });
+                const wSpd = Math.min(580, 410 + bs.stage * 8 + (enraged ? 40 : 0));
+                game.enemyBullets.push({ x: bs.x - bs.r * 0.5, y: groundY - 24, vx: -wSpd, vy: 0, r: 14, color: '#ef4444' });
                 if (bs.stage >= 1) {
-                  game.enemyBullets.push({ x: bs.x - bs.r * 0.5, y: groundY - 98, vx: -365, vy: 0, r: 11, color: '#a855f7' });
+                  game.enemyBullets.push({ x: bs.x - bs.r * 0.5, y: groundY - 98, vx: -(wSpd * 0.88), vy: 0, r: 11, color: '#a855f7' });
+                }
+                if (bs.stage >= 12) {
+                  game.enemyBullets.push({ x: bs.x - bs.r * 0.5, y: groundY - 178, vx: -(wSpd * 0.8), vy: 0, r: 11, color: '#f97316' });
                 }
               } else {
-                const cnt = 2 + Math.min(3, Math.floor(bs.stage / 2) + 1);
+                const cnt = 2 + Math.min(6, Math.floor(bs.stage / 4) + 1);
                 for (let k = 0; k < cnt; k++) {
                   game.enemyBullets.push({
-                    x: bs.x - 35 - k * 52,
+                    x: bs.x - 30 - k * 48,
                     y: bs.y - bs.r * 0.6,
-                    vx: -230 - k * 25,
-                    vy: 235,
-                    r: 9,
+                    vx: -230 - k * 24 - bs.stage * 3,
+                    vy: 235 + (enraged ? 45 : 0) + bs.stage * 3,
+                    r: 10,
                     color: '#facc15'
                   });
                 }
@@ -1892,7 +1945,19 @@
       ctx.arc(0, 0, b.r * 1.65, 0, Math.PI * 2);
       ctx.fill();
 
-      const kind = b.stage;
+      const kind = b.stage % 10;
+      const tier = Math.floor(b.stage / 10); // 0 = Màn 1-10, 1 = Màn 11-20, 2 = Màn 21-30
+      if (tier >= 1) {
+        ctx.save();
+        ctx.rotate(performance.now() * (tier === 2 ? 0.006 : 0.0035));
+        ctx.strokeStyle = tier === 2 ? '#fef08a' : '#f43f5e';
+        ctx.lineWidth = tier === 2 ? 4 : 3;
+        ctx.setLineDash([12, 10]);
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r + 18, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
       if (kind === 0) {
         // Bù Nhìn Rơm Khổng Lồ (Scarecrow)
         ctx.fillStyle = '#78350f';
