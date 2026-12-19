@@ -1,0 +1,19 @@
+{
+  "name": "Chú Bé Lượm 2D — Cánh Đồng Lúa Mì",
+  "short_name": "Lượm 2D",
+  "description": "Trò chơi hành động 2D Chú Bé Lượm cầm quạt giấy vượt 10 cánh đồng lúa mì và 10 Boss!",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#1a1207",
+  "theme_color": "#d97706",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

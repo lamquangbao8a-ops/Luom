@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="65%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <!-- Sun -->
+  <circle cx="380" cy="128" r="56" fill="#fef08a" opacity="0.9"/>
+  <!-- Golden wheat hill -->
+  <path d="M0 370 Q130 310 260 365 T512 350 L512 512 L0 512 Z" fill="#ca8a04"/>
+  <!-- Lượm's iconic tilted green garrison cap -->
+  <g transform="translate(240, 260) rotate(-14)">
+    <path d="M-135 35 L-88 -82 L120 -64 L145 35 Z" fill="#365314" stroke="#1a2e05" stroke-width="14"/>
+    <rect x="-105" y="-12" width="215" height="36" rx="10" fill="#4d7c0f"/>
+    <polygon points="48,-62 58,-34 88,-34 64,-16 72,12 48,-6 24,12 32,-16 8,-34 38,-34" fill="#fde047"/>
+  </g>
+  <!-- Red neckerchief hint -->
+  <path d="M135 365 Q256 320 375 370 L345 415 Q256 375 160 415 Z" fill="#dc2626"/>
+</svg>

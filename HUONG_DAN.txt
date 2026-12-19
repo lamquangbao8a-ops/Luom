@@ -1,0 +1,22 @@
+HƯỚNG DẪN ĐƯA GAME CHÚ BÉ LƯỢM 2D LÊN WEB & XUẤT FILE APK
+==========================================================
+
+1. Giải nén file chu_be_luom_2d_pwa.zip ra một thư mục gồm 4 file:
+   - index.html
+   - manifest.json
+   - sw.js
+   - icon.svg
+
+2. Đưa lên web miễn phí (tự động cập nhật cho người chơi):
+   - Cách nhanh nhất: Vào https://app.netlify.com/drop và kéo thả nguyên thư mục vừa giải nén vào.
+   - Hoặc tạo repository trên GitHub, tải 4 file lên rồi bật GitHub Pages trong Settings -> Pages.
+   Bạn sẽ nhận được 1 đường link chơi ngay trên điện thoại và máy tính!
+
+3. Xuất thành file .apk cho Android:
+   - Lấy đường link web ở bước 2.
+   - Mở https://www.pwabuilder.com (hoặc WebIntoApp), dán đường link vào.
+   - Chọn gói Android -> tải về file .apk (cài trực tiếp) hoặc .aab (đăng Google Play).
+
+4. Cách cập nhật game sau này:
+   - Chỉ cần thay file index.html mới lên Netlify/GitHub Pages (và tăng số v1 thành v2 trong sw.js).
+   - Mọi người mở web hoặc app sẽ tự động nhận bản cập nhật mới mà không mất số sao đã lưu!
