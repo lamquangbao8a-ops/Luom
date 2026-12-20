@@ -36,13 +36,32 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      border-radius: 16px;
-      border: 2px solid rgba(255,255,255,0.28);
-      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      border: 2px solid rgba(255,255,255,0.38);
+      box-shadow: 0 8px 22px rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.35), inset 0 -4px 8px rgba(0,0,0,0.25);
+      backdrop-filter: blur(10px);
       font-weight: 800;
-      transition: transform 0.08s ease, filter 0.1s ease;
+      transition: transform 0.08s ease, filter 0.1s ease, box-shadow 0.15s ease;
       cursor: pointer;
       overflow: hidden;
+    }
+    .buff-pill {
+      position: relative;
+      overflow: hidden;
+      padding: 3px 8px 5px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.45);
+    }
+    .buff-pill-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(255,255,255,0.9);
+      transition: width 0.08s linear;
     }
     .ctrl-btn:active, .ctrl-btn.pressed {
       transform: scale(0.91);
@@ -86,11 +105,18 @@
         <span id="hudCombo" class="hidden text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-white">x2</span>
       </div>
       <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-stone-950/55 border border-amber-100/15 backdrop-blur-sm text-[11px] font-semibold text-amber-100">
-        <span id="hudStage">Màn 1/30</span>
+        <span id="hudStage">Màn 1/1000</span>
         <span class="text-stone-400">•</span>
         <span id="hudStars" class="text-yellow-300">★ 0</span>
         <span class="text-stone-400">•</span>
         <span id="hudDist" class="text-emerald-300">0m</span>
+      </div>
+      <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-950/60 border border-amber-300/25 backdrop-blur-sm text-[10px] font-extrabold text-amber-200">
+        <span id="hudLevel" class="text-yellow-300">Lv.1</span>
+        <div class="w-20 sm:w-24 h-1.5 rounded-full bg-stone-800 overflow-hidden">
+          <div id="hudXpBar" class="h-full bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 transition-all duration-150" style="width:0%"></div>
+        </div>
+        <span id="hudXpText" class="text-stone-300 font-semibold">0/40</span>
       </div>
       <div id="hudBuffs" class="flex flex-wrap items-center gap-1"></div>
     </div>
@@ -216,14 +242,14 @@
   <!-- Start Screen Overlay -->
   <div id="startOverlay" class="absolute inset-0 z-30 flex items-center justify-center p-4 bg-stone-950/35 backdrop-blur-[2px]">
     <div class="max-w-md w-full rounded-3xl bg-stone-900/90 border border-amber-200/30 p-6 text-center shadow-2xl">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-xs font-bold mb-3">
-        🌾 CÁNH ĐỒNG LÚA MÌ • 30 MÀN CHƠI
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-amber-400/25 via-yellow-300/25 to-orange-400/25 border border-amber-300/60 text-amber-100 text-[11px] font-extrabold tracking-wide mb-3 shadow-inner">
+        🌾 CÁNH ĐỒNG LÚA MÌ • 1000 MÀN &amp; CẤP ĐỘ 50
       </div>
       <h1 class="text-3xl sm:text-4xl font-black tracking-tight bg-gradient-to-r from-yellow-200 via-amber-300 to-orange-400 bg-clip-text text-transparent">
         CHÚ BÉ LƯỢM<br>2D
       </h1>
       <p class="mt-2.5 text-xs sm:text-sm text-amber-50/90 leading-relaxed">
-        Ca-lô đội lệch, cái xắc xinh xinh, thoăn thoắt băng qua <strong class="text-yellow-300">30 cánh đồng lúa mì</strong>! Lượm sao, né chướng ngại vật, tung chiêu có hoạt ảnh rực rỡ và đánh bại <strong class="text-orange-300">30 Boss</strong>!
+        Ca-lô đội lệch, cái xắc xinh xinh, thoăn thoắt băng qua <strong class="text-yellow-300">1000 cánh đồng lúa mì</strong>! Lượm sao, né chướng ngại vật, tung chiêu có hoạt ảnh rực rỡ và đánh bại <strong class="text-orange-300">1000 Boss</strong>!
       </p>
 
       <div class="mt-4 grid grid-cols-2 gap-2 text-left text-[11px] text-amber-100/90 bg-stone-950/60 p-3 rounded-2xl border border-amber-200/15">
@@ -276,7 +302,7 @@
       </div>
 
       <h3 class="mt-3.5 mb-2 text-xs font-extrabold uppercase tracking-wider text-emerald-300">Nâng Cấp Sức Mạnh</h3>
-      <div id="shopUpgrades" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+      <div id="shopUpgrades" class="grid grid-cols-2 gap-2"></div>
 
       <h3 class="mt-4 mb-2 text-xs font-extrabold uppercase tracking-wider text-amber-300">Màu Quạt Giấy</h3>
       <div id="shopSkins" class="grid grid-cols-2 gap-2"></div>
@@ -310,7 +336,7 @@
         </div>
         <div class="p-3 rounded-2xl bg-stone-950/70 border border-amber-200/15">
           <div class="text-[10px] text-amber-200/70 uppercase font-bold">Boss đã hạ</div>
-          <div id="endBosses" class="text-lg font-black text-orange-300">0 / 30</div>
+          <div id="endBosses" class="text-lg font-black text-orange-300">0 / 1000</div>
         </div>
       </div>
 
@@ -394,9 +420,16 @@
     let bestScore = 0;
     const shopData = {
       bank: 0,
-      hpLv: 0,       // max 4 (+4 max HP)
-      dmgLv: 0,      // max 5 (+2.5 dmg/lv)
-      cdLv: 0,       // max 4 (-0.4s dash & -0.8s shield cooldown/lv)
+      hpLv: 0,       // max 10 (+1 max HP/lv)
+      dmgLv: 0,      // max 10 (+3.5 dmg/lv)
+      cdLv: 0,       // max 8 (faster dash/shield)
+      buffLv: 0,     // max 10 (+1.5s buff duration/lv)
+      fireRateLv: 0, // max 8 (faster shooting)
+      magBaseLv: 0,  // max 8 (larger base magnet radius)
+      starMultLv: 0, // max 6 (extra bank stars per pickup)
+      novaRateLv: 0, // max 8 (faster Nova recharge)
+      level: 1,      // max 50
+      xp: 0,
       ownedSkins: ['red'],
       equippedSkin: 'red'
     };
@@ -414,6 +447,13 @@
         shopData.hpLv = Number(savedShop.hpLv) || 0;
         shopData.dmgLv = Number(savedShop.dmgLv) || 0;
         shopData.cdLv = Number(savedShop.cdLv) || 0;
+        shopData.buffLv = Number(savedShop.buffLv) || 0;
+        shopData.fireRateLv = Number(savedShop.fireRateLv) || 0;
+        shopData.magBaseLv = Number(savedShop.magBaseLv) || 0;
+        shopData.starMultLv = Number(savedShop.starMultLv) || 0;
+        shopData.novaRateLv = Number(savedShop.novaRateLv) || 0;
+        shopData.level = Math.max(1, Math.min(50, Number(savedShop.level) || 1));
+        shopData.xp = Math.max(0, Number(savedShop.xp) || 0);
         if (Array.isArray(savedShop.ownedSkins) && savedShop.ownedSkins.length) {
           shopData.ownedSkins = savedShop.ownedSkins;
         }
@@ -598,6 +638,57 @@
         isNight: d[12], accent: d[13]
       });
     });
+
+
+    const MAX_STAGES = 1000;
+    const MAX_LEVEL = 50;
+    const BASE_STAGE_COUNT = MAX_STAGES;
+    const ROMAN_RANKS = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+
+    function getStage(idx) {
+      if (idx < BASE_STAGE_COUNT) return STAGES[idx];
+      const base = STAGES[idx % BASE_STAGE_COUNT];
+      const cycle = Math.floor(idx / BASE_STAGE_COUNT) + 1;
+      const rankLabel = cycle <= 10 ? ROMAN_RANKS[cycle - 1] : `TẦNG ${cycle}`;
+      const bossDist = STAGES[BASE_STAGE_COUNT - 1].bossDist + (idx - BASE_STAGE_COUNT + 1) * 420;
+      const bossHp = Math.round(STAGES[BASE_STAGE_COUNT - 1].bossHp + (idx - BASE_STAGE_COUNT + 1) * 95);
+      return {
+        ...base,
+        name: `${base.name} (${cycle})`,
+        bossName: `${base.bossName} ${rankLabel}`,
+        bossDist,
+        bossHp
+      };
+    }
+
+    function xpNeededFor(lv) {
+      return 35 + lv * 22;
+    }
+
+    function gainXp(amount) {
+      if (shopData.level >= MAX_LEVEL) return;
+      shopData.xp += amount;
+      let leveled = false;
+      while (shopData.level < MAX_LEVEL && shopData.xp >= xpNeededFor(shopData.level)) {
+        shopData.xp -= xpNeededFor(shopData.level);
+        shopData.level++;
+        leveled = true;
+        // Every 5 levels grants +1 permanent max HP immediately
+        if (shopData.level % 5 === 0) {
+          player.maxHp = 5 + shopData.hpLv + Math.floor(shopData.level / 5);
+          player.hp = Math.min(player.maxHp, player.hp + 1);
+        }
+        game.windRings.push({ x: player.x + player.w / 2, y: player.y + player.h / 2, r: 16, maxR: 130, color: '#fef08a', life: 0.55, maxLife: 0.55 });
+        spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#fde047', 24, 240);
+      }
+      if (shopData.level >= MAX_LEVEL) shopData.xp = 0;
+      if (leveled) {
+        saveShop();
+        sfxWin();
+        addFloatText(player.x + 25, player.y - 34, `LÊN CẤP Lv.${shopData.level}!`, '#fef08a');
+        showBanner(`🎉 LƯỢM LÊN CẤP ${shopData.level}${shopData.level === MAX_LEVEL ? ' (TỐI ĐA)' : ''}!`, 2.0);
+      }
+    }
 
     // =========================================================================
     // STATE
@@ -829,10 +920,10 @@
       player.onGround = true;
       player.jumpsLeft = 2;
       player.spinAngle = 0;
-      player.maxHp = 5 + shopData.hpLv;
+      player.maxHp = 5 + shopData.hpLv + Math.floor(shopData.level / 5);
       player.hp = player.maxHp;
-      player.dashMaxCd = Math.max(0.9, 2.5 - shopData.cdLv * 0.4);
-      player.shieldMaxCd = Math.max(3.5, 7.2 - shopData.cdLv * 0.85);
+      player.dashMaxCd = Math.max(0.65, 2.5 - shopData.cdLv * 0.24);
+      player.shieldMaxCd = Math.max(2.6, 7.2 - shopData.cdLv * 0.58);
       player.invuln = 0.8;
       player.slowTimer = 0;
       player.tripleTimer = 0;
@@ -880,7 +971,7 @@
 
     function fireBullet() {
       if (game.mode !== 'playing' || game.shootCd > 0) return;
-      game.shootCd = 0.13;
+      game.shootCd = Math.max(0.055, 0.13 - shopData.fireRateLv * 0.009);
       player.recoil = 6;
       player.muzzleFlash = 0.08;
       if (player.tripleTimer > 0) {
@@ -892,7 +983,7 @@
             vx: Math.cos(a) * 820,
             vy: Math.sin(a) * 820,
             r: 9.5,
-            dmg: 8.5 + shopData.dmgLv * 2.5,
+            dmg: 8.5 + shopData.dmgLv * 3.5 + (shopData.level - 1) * 1.5,
             rot: 0
           });
         }
@@ -903,7 +994,7 @@
           vx: 810,
           vy: 0,
           r: 9,
-          dmg: 9 + shopData.dmgLv * 2.5,
+          dmg: 9 + shopData.dmgLv * 3.5 + (shopData.level - 1) * 1.5,
           rot: 0
         });
       }
@@ -964,7 +1055,7 @@
       game.enemyBullets = [];
 
       if (game.boss) {
-        damageBoss(45);
+        damageBoss(45 + (shopData.level - 1) * 4 + shopData.dmgLv * 6);
       }
     }
 
@@ -1009,6 +1100,7 @@
         game.enemyBullets = [];
         game.score += 350 + game.stageIdx * 200;
         game.bossesDefeated++;
+        gainXp(55 + game.stageIdx * 4);
 
         player.hp = Math.min(player.maxHp, player.hp + 2);
         for (let i = 0; i < 14; i++) {
@@ -1035,7 +1127,7 @@
       if (victory) {
         badge.textContent = 'CHIẾN THẮNG';
         badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-black uppercase mb-2 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
-        title.textContent = 'CHINH PHỤC CẢ 30 CÁNH ĐỒNG!';
+        title.textContent = 'HUYỀN THOẠI 1000 CÁNH ĐỒNG!';
       } else {
         badge.textContent = 'KẾT THÚC';
         badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-black uppercase mb-2 bg-rose-500/20 text-rose-300 border border-rose-400/40';
@@ -1044,7 +1136,7 @@
       document.getElementById('endScore').textContent = game.score.toLocaleString('en-US');
       document.getElementById('endBest').textContent = bestScore.toLocaleString('en-US');
       document.getElementById('endStars').textContent = game.starsCollected;
-      document.getElementById('endBosses').textContent = `${game.bossesDefeated} / ${STAGES.length}`;
+      document.getElementById('endBosses').textContent = `${game.bossesDefeated} / ${MAX_STAGES}`;
       elBestScoreStart.textContent = `Kỷ lục: ${bestScore.toLocaleString('en-US')} điểm`;
     }
 
@@ -1124,7 +1216,7 @@
     }
 
     function spawnBoss() {
-      const st = STAGES[game.stageIdx];
+      const st = getStage(game.stageIdx);
       game.boss = {
         stage: game.stageIdx,
         name: st.bossName,
@@ -1132,9 +1224,9 @@
         targetX: cw - Math.min(190, cw * 0.22),
         y: groundY - 165,
         baseY: groundY - 165,
-        r: game.stageIdx === 29 ? 76 : (game.stageIdx >= 20 ? 68 : (game.stageIdx >= 10 ? 63 : 58)),
-        hp: st.bossHp,
-        maxHp: st.bossHp,
+        r: game.stageIdx === 999 ? 80 : (game.stageIdx >= 20 ? 68 : (game.stageIdx >= 10 ? 63 : 58)),
+        hp: Math.round(st.bossHp * (1.45 + Math.min(2.2, game.stageIdx * 0.022))),
+        maxHp: Math.round(st.bossHp * (1.45 + Math.min(2.2, game.stageIdx * 0.022))),
         attackTimer: 1.75,
         pattern: 0,
         bob: 0,
@@ -1169,7 +1261,7 @@
       }
       if (game.mode !== 'playing') return;
 
-      const stage = STAGES[game.stageIdx];
+      const stage = getStage(game.stageIdx);
 
       if (game.bannerTimer > 0) {
         game.bannerTimer -= dt;
@@ -1296,7 +1388,8 @@
         s.bob += dt * 4.5;
         const dx = px - s.x, dy = py - s.y;
         const dist = Math.hypot(dx, dy);
-        const magR = player.magnetTimer > 0 ? 520 : 110;
+        const baseMag = 110 + shopData.magBaseLv * 38;
+        const magR = player.magnetTimer > 0 ? Math.max(540, baseMag + 220) : baseMag;
         const magSpd = player.magnetTimer > 0 ? 680 : 340;
         if (dist < magR && dist > 1) {
           s.x += (dx / dist) * magSpd * dt;
@@ -1304,13 +1397,14 @@
         }
         if (dist < s.r + 28) {
           game.starsCollected++;
-          shopData.bank++;
+          shopData.bank += (1 + shopData.starMultLv);
+          gainXp(5);
           if (game.starsCollected % 3 === 0) saveShop();
           game.combo++;
           game.comboTimer = 2.6;
           const bonus = 10 * Math.min(5, Math.max(1, Math.floor(game.combo / 3) + 1));
           game.score += bonus;
-          player.novaCharge = Math.min(100, player.novaCharge + 7);
+          player.novaCharge = Math.min(100, player.novaCharge + 7 + shopData.novaRateLv * 1.4);
           spawnParticles(s.x, s.y, '#fde047', 6, 115);
           sfxStar(game.combo);
           game.stars.splice(i, 1);
@@ -1330,19 +1424,22 @@
             addFloatText(pk.x, pk.y - 12, '+1 MÁU', '#4ade80');
             spawnParticles(pk.x, pk.y, '#4ade80', 12, 150);
           } else if (pk.type === 'triple') {
-            player.tripleTimer = 8.5;
-            addFloatText(pk.x, pk.y - 12, 'QUẠT 3 TIA! (8.5s)', '#fde047');
+            const dur = 8.5 + shopData.buffLv * 1.5;
+            player.tripleTimer = dur;
+            addFloatText(pk.x, pk.y - 12, `QUẠT 3 TIA! (${dur.toFixed(1)}s)`, '#fde047');
             spawnParticles(pk.x, pk.y, '#facc15', 16, 180);
             game.windRings.push({ x: pk.x, y: pk.y, r: 10, maxR: 60, color: '#facc15', life: 0.35, maxLife: 0.35 });
           } else if (pk.type === 'magnet') {
-            player.magnetTimer = 8.5;
-            addFloatText(pk.x, pk.y - 12, 'NAM CHÂM SAO! (8.5s)', '#38bdf8');
+            const dur = 8.5 + shopData.buffLv * 1.5;
+            player.magnetTimer = dur;
+            addFloatText(pk.x, pk.y - 12, `NAM CHÂM SAO! (${dur.toFixed(1)}s)`, '#38bdf8');
             spawnParticles(pk.x, pk.y, '#38bdf8', 16, 180);
             game.windRings.push({ x: pk.x, y: pk.y, r: 10, maxR: 60, color: '#38bdf8', life: 0.35, maxLife: 0.35 });
           } else if (pk.type === 'boost') {
-            player.boostTimer = 6.0;
+            const dur = 6.0 + shopData.buffLv * 1.5;
+            player.boostTimer = dur;
             player.slowTimer = 0;
-            addFloatText(pk.x, pk.y - 12, 'BẤT TỬ & TĂNG TỐC! (6s)', '#fb923c');
+            addFloatText(pk.x, pk.y - 12, `BẤT TỬ & TĂNG TỐC! (${dur.toFixed(1)}s)`, '#fb923c');
             spawnParticles(pk.x, pk.y, '#fb923c', 18, 220);
             game.windRings.push({ x: pk.x, y: pk.y, r: 10, maxR: 68, color: '#fde047', life: 0.38, maxLife: 0.38 });
           }
@@ -1461,10 +1558,10 @@
           }
           if (bs.dieTimer <= 0) {
             game.boss = null;
-            if (game.stageIdx < STAGES.length - 1) {
+            if (game.stageIdx < MAX_STAGES - 1) {
               game.stageIdx++;
               game.speed = Math.min(485, game.speed + 12);
-              showBanner(`MÀN ${game.stageIdx + 1}: ${STAGES[game.stageIdx].name.toUpperCase()}`, 2.4);
+              showBanner(`MÀN ${game.stageIdx + 1}: ${getStage(game.stageIdx).name.toUpperCase()}`, 2.4);
             } else {
               endGame(true);
               return;
@@ -1480,7 +1577,7 @@
             bs.attackTimer -= dt;
             if (bs.attackTimer <= 0) {
               const tier = Math.floor(bs.stage / 10);
-              bs.attackTimer = Math.max(0.68, (enraged ? 1.15 : 1.7) - bs.stage * 0.032);
+              bs.attackTimer = Math.max(0.50, (enraged ? 0.92 : 1.38) - bs.stage * 0.028);
               bs.pattern = (bs.pattern + 1) % 3;
               if (bs.pattern === 0) {
                 const ang = Math.atan2(py - bs.y, px - bs.x);
@@ -1491,7 +1588,7 @@
                     : bs.stage >= 2
                       ? [-0.24, 0, 0.24]
                       : [-0.14, 0.14];
-                const bSpd = Math.min(540, 345 + bs.stage * 9 + (enraged ? 45 : 0));
+                const bSpd = Math.min(620, 385 + bs.stage * 11 + (enraged ? 55 : 0));
                 for (const da of spread) {
                   game.enemyBullets.push({
                     x: bs.x - bs.r * 0.6,
@@ -1585,15 +1682,33 @@
       }
       elHudHearts.innerHTML = hHtml;
       elHudScore.textContent = Math.floor(game.score).toLocaleString('en-US');
-      elHudStage.textContent = `Màn ${game.stageIdx + 1}/${STAGES.length}`;
+      elHudStage.textContent = `Màn ${game.stageIdx + 1}/${MAX_STAGES}`;
       elHudStars.textContent = `★ ${game.starsCollected}`;
       const bankEl = document.getElementById('hudBankStars');
       if (bankEl) bankEl.textContent = shopData.bank;
       elHudDist.textContent = `${Math.floor(game.distance)}m`;
+      const lvEl = document.getElementById('hudLevel');
+      const xpBar = document.getElementById('hudXpBar');
+      const xpTxt = document.getElementById('hudXpText');
+      if (lvEl && xpBar && xpTxt) {
+        if (shopData.level >= MAX_LEVEL) {
+          lvEl.textContent = 'Lv.50';
+          xpBar.style.width = '100%';
+          xpTxt.textContent = 'MAX';
+        } else {
+          const need = xpNeededFor(shopData.level);
+          lvEl.textContent = `Lv.${shopData.level}`;
+          xpBar.style.width = `${Math.min(100, (shopData.xp / need) * 100)}%`;
+          xpTxt.textContent = `${shopData.xp}/${need}`;
+        }
+      }
       let bHtml = '';
-      if (player.tripleTimer > 0) bHtml += `<span class="px-2 py-0.5 rounded-full bg-amber-500/85 text-stone-950 text-[10px] font-black">⚡ 3 Tia ${player.tripleTimer.toFixed(1)}s</span>`;
-      if (player.magnetTimer > 0) bHtml += `<span class="px-2 py-0.5 rounded-full bg-sky-500/85 text-stone-950 text-[10px] font-black">🧲 Nam châm ${player.magnetTimer.toFixed(1)}s</span>`;
-      if (player.boostTimer > 0) bHtml += `<span class="px-2 py-0.5 rounded-full bg-orange-500/90 text-white text-[10px] font-black">💨 Bất tử ${player.boostTimer.toFixed(1)}s</span>`;
+      const maxTriple = 8.5 + shopData.buffLv * 1.5;
+      const maxMag = 8.5 + shopData.buffLv * 1.5;
+      const maxBoost = 6.0 + shopData.buffLv * 1.5;
+      if (player.tripleTimer > 0) bHtml += `<span class="buff-pill bg-gradient-to-r from-amber-400 to-yellow-300 text-stone-950">⚡ 3 Tia ${player.tripleTimer.toFixed(1)}s<span class="buff-pill-bar" style="width:${Math.min(100,(player.tripleTimer/maxTriple)*100)}%"></span></span>`;
+      if (player.magnetTimer > 0) bHtml += `<span class="buff-pill bg-gradient-to-r from-sky-400 to-cyan-300 text-stone-950">🧲 Nam châm ${player.magnetTimer.toFixed(1)}s<span class="buff-pill-bar" style="width:${Math.min(100,(player.magnetTimer/maxMag)*100)}%"></span></span>`;
+      if (player.boostTimer > 0) bHtml += `<span class="buff-pill bg-gradient-to-r from-orange-500 to-rose-400 text-white">💨 Bất tử ${player.boostTimer.toFixed(1)}s<span class="buff-pill-bar" style="width:${Math.min(100,(player.boostTimer/maxBoost)*100)}%"></span></span>`;
       elHudBuffs.innerHTML = bHtml;
 
       if (game.combo >= 3) {
@@ -1612,8 +1727,8 @@
       } else {
         elBossBarWrap.classList.add('hidden');
         elProgressWrap.classList.remove('hidden');
-        const st = STAGES[game.stageIdx];
-        const prevDist = game.stageIdx === 0 ? 0 : STAGES[game.stageIdx - 1].bossDist;
+        const st = getStage(game.stageIdx);
+        const prevDist = game.stageIdx === 0 ? 0 : getStage(game.stageIdx - 1).bossDist;
         const pct = Math.min(100, Math.max(0, ((game.distance - prevDist) / (st.bossDist - prevDist)) * 100));
         elProgressLabel.textContent = `TIẾN ĐẾN BOSS ${game.stageIdx + 1}`;
         elProgressPct.textContent = `${Math.floor(pct)}%`;
@@ -2128,7 +2243,7 @@
     }
 
     function render() {
-      const stage = STAGES[game.stageIdx];
+      const stage = getStage(game.stageIdx);
       const sx = game.shake > 0 ? (Math.random() - 0.5) * game.shake : 0;
       const sy = game.shake > 0 ? (Math.random() - 0.5) * game.shake : 0;
 
@@ -2238,22 +2353,34 @@
         drawStarShape(s.x, s.y + Math.sin(s.bob) * 5, s.r, '#fde047', Math.sin(s.bob) * 0.2);
       }
 
-      // Buff & Heart Pickups (glowing floating orbs)
+      // Buff & Heart Pickups (rotating glowing halo orbs + crisp Vietnamese tag)
       for (const pk of game.pickups) {
-        const py = pk.y + Math.sin(pk.bob) * 6;
+        const py = pk.y + Math.sin(pk.bob) * 7;
         const meta = pk.type === 'triple'
-          ? { col: '#facc15', icon: '⚡' }
+          ? { col: '#facc15', bg: 'rgba(120, 53, 15, 0.85)', icon: '⚡', label: '3 TIA' }
           : pk.type === 'magnet'
-            ? { col: '#38bdf8', icon: '🧲' }
+            ? { col: '#38bdf8', bg: 'rgba(12, 74, 110, 0.85)', icon: '🧲', label: 'HÚT SAO' }
             : pk.type === 'boost'
-              ? { col: '#fb923c', icon: '💨' }
-              : { col: '#fb7185', icon: '❤️' };
+              ? { col: '#fb923c', bg: 'rgba(124, 45, 18, 0.88)', icon: '💨', label: 'BẤT TỬ' }
+              : { col: '#fb7185', bg: 'rgba(136, 19, 55, 0.85)', icon: '❤️', label: '+MÁU' };
         ctx.save();
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        // Outer spinning dashed halo
+        ctx.save();
+        ctx.translate(pk.x, py);
+        ctx.rotate(performance.now() * 0.004);
         ctx.strokeStyle = meta.col;
-        ctx.lineWidth = 2.8;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.arc(0, 0, pk.r + 6, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        // Main glowing orb
+        ctx.fillStyle = meta.bg;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.4;
         ctx.shadowColor = meta.col;
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = 16;
         ctx.beginPath();
         ctx.arc(pk.x, py, pk.r, 0, Math.PI * 2);
         ctx.fill();
@@ -2263,6 +2390,10 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(meta.icon, pk.x, py + 1);
+        // Tiny label underneath orb
+        ctx.font = '900 9px Inter, sans-serif';
+        ctx.fillStyle = meta.col;
+        ctx.fillText(meta.label, pk.x, py + pk.r + 14);
         ctx.restore();
       }
 
@@ -2441,9 +2572,14 @@
       if (bankHud) bankHud.textContent = shopData.bank;
 
       const upgrades = [
-        { key: 'hpLv', name: 'Máu Tối Đa (+1)', lv: shopData.hpLv, max: 4, cost: 25 + shopData.hpLv * 20, icon: '❤️' },
-        { key: 'dmgLv', name: 'Lực Quạt (+2.5)', lv: shopData.dmgLv, max: 5, cost: 20 + shopData.dmgLv * 18, icon: '🪭' },
-        { key: 'cdLv', name: 'Hồi Chiêu Nhanh', lv: shopData.cdLv, max: 4, cost: 22 + shopData.cdLv * 18, icon: '⚡' }
+        { key: 'hpLv', name: 'Máu Tối Đa (+1)', lv: shopData.hpLv, max: 10, cost: 22 + shopData.hpLv * 18, icon: '❤️' },
+        { key: 'dmgLv', name: 'Lực Quạt (+3.5)', lv: shopData.dmgLv, max: 10, cost: 18 + shopData.dmgLv * 16, icon: '🪭' },
+        { key: 'fireRateLv', name: 'Tốc Độ Bắn', lv: shopData.fireRateLv, max: 8, cost: 20 + shopData.fireRateLv * 18, icon: '🔥' },
+        { key: 'cdLv', name: 'Hồi Chiêu Nhanh', lv: shopData.cdLv, max: 8, cost: 20 + shopData.cdLv * 16, icon: '⚡' },
+        { key: 'buffLv', name: 'Buff Lâu Hơn (+1.5s)', lv: shopData.buffLv, max: 10, cost: 20 + shopData.buffLv * 18, icon: '✨' },
+        { key: 'magBaseLv', name: 'Hút Sao Cơ Bản', lv: shopData.magBaseLv, max: 8, cost: 18 + shopData.magBaseLv * 16, icon: '🧲' },
+        { key: 'starMultLv', name: 'Nhân Sao Ví (+1★)', lv: shopData.starMultLv, max: 6, cost: 35 + shopData.starMultLv * 35, icon: '🌟' },
+        { key: 'novaRateLv', name: 'Nạp Siêu Tia Nhanh', lv: shopData.novaRateLv, max: 8, cost: 22 + shopData.novaRateLv * 18, icon: '💫' }
       ];
       elShopUpgrades.innerHTML = upgrades.map(u => {
         const maxed = u.lv >= u.max;
@@ -2469,10 +2605,10 @@
           shopData.bank -= cost;
           shopData[key]++;
           // Live apply if mid-game
-          if (key === 'hpLv') { player.maxHp = 5 + shopData.hpLv; player.hp = Math.min(player.maxHp, player.hp + 1); }
+          if (key === 'hpLv') { player.maxHp = 5 + shopData.hpLv + Math.floor(shopData.level / 5); player.hp = Math.min(player.maxHp, player.hp + 1); }
           if (key === 'cdLv') {
-            player.dashMaxCd = Math.max(0.9, 2.5 - shopData.cdLv * 0.4);
-            player.shieldMaxCd = Math.max(3.5, 7.2 - shopData.cdLv * 0.85);
+            player.dashMaxCd = Math.max(0.65, 2.5 - shopData.cdLv * 0.24);
+            player.shieldMaxCd = Math.max(2.6, 7.2 - shopData.cdLv * 0.58);
           }
           saveShop();
           sfxWin();
