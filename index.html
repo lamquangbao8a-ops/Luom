@@ -107,6 +107,9 @@
 
       <!-- Right: Shop, Sound & Pause -->
       <div class="pointer-events-auto flex items-center gap-1 shrink-0">
+        <button id="btnBoardHud" type="button" title="Bảng xếp hạng" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-yellow-400/90 border border-yellow-100/70 backdrop-blur-md flex items-center justify-center text-stone-950 font-black text-xs hover:brightness-110 active:scale-95 transition">
+          🏆
+        </button>
         <button id="btnShopHud" type="button" title="Cửa hàng" class="px-2 h-8 sm:h-9 rounded-xl bg-amber-500/90 border border-yellow-200/60 backdrop-blur-md flex items-center gap-1 text-stone-950 font-black text-xs hover:brightness-110 active:scale-95 transition">
           <span>🛒</span>
           <span id="hudBankStars">0</span>
@@ -207,6 +210,14 @@
         <span class="hidden sm:block text-[8px] text-sky-100/85 z-10">K / Shift</span>
       </button>
 
+      <!-- Skill 4: Tornado Fan Gust -->
+      <button id="btnTornado" type="button" class="ctrl-btn w-11 h-11 sm:w-14 sm:h-14 bg-teal-600/85 text-white shadow-lg">
+        <div id="cdTornado" class="cd-overlay" style="height:0%"></div>
+        <span class="text-sm sm:text-base z-10 leading-none">🌀</span>
+        <span class="text-[8px] sm:text-[9px] z-10">LỐC</span>
+        <span class="hidden sm:block text-[7px] text-teal-100/85 z-10">I / V</span>
+      </button>
+
       <!-- Skill 2: Shield -->
       <button id="btnShield" type="button" class="ctrl-btn w-12 h-12 sm:w-16 sm:h-16 bg-violet-600/85 text-white shadow-lg">
         <div id="cdShield" class="cd-overlay" style="height:0%"></div>
@@ -263,12 +274,26 @@
         <div><strong class="text-violet-300">Khiên / Siêu tia:</strong> L / U</div>
       </div>
 
-      <div class="mt-5 flex gap-2.5">
-        <button id="btnStart" type="button" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-500 text-stone-950 font-black text-base tracking-wide uppercase shadow-xl shadow-orange-950/60 hover:brightness-110 active:scale-95 transition cursor-pointer">
-          BẮT ĐẦU CHƠI
+      <div class="mt-3.5 flex items-center gap-2">
+        <input id="inputPlayerName" type="text" maxlength="16" placeholder="Nhập tên của bạn (VD: Lượm Pro)"
+          class="flex-1 px-3 py-2 rounded-xl bg-stone-950/80 border border-amber-300/35 text-xs font-bold text-amber-100 placeholder-stone-500 focus:outline-none focus:border-amber-400">
+      </div>
+
+      <div class="mt-3 flex gap-2">
+        <button id="btnStart" type="button" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-500 text-stone-950 font-black text-sm sm:text-base tracking-wide uppercase shadow-xl shadow-orange-950/60 hover:brightness-110 active:scale-95 transition cursor-pointer">
+          BẮT ĐẦU
         </button>
-        <button id="btnShopStart" type="button" class="px-4 py-3.5 rounded-2xl bg-stone-800 border border-amber-300/50 text-amber-200 font-black text-sm hover:bg-stone-700 active:scale-95 transition cursor-pointer">
-          🛒 Shop
+        <button id="btnStartCoop" type="button" class="px-3.5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-stone-950 font-black text-xs sm:text-sm hover:brightness-110 active:scale-95 transition cursor-pointer">
+          👥 2P
+        </button>
+      </div>
+
+      <div class="mt-2 grid grid-cols-2 gap-2">
+        <button id="btnShopStart" type="button" class="py-2.5 rounded-xl bg-stone-800 border border-amber-300/45 text-amber-200 font-black text-xs hover:bg-stone-700 active:scale-95 transition cursor-pointer">
+          🛒 Cửa Hàng
+        </button>
+        <button id="btnBoardStart" type="button" class="py-2.5 rounded-xl bg-stone-800 border border-yellow-300/45 text-yellow-200 font-black text-xs hover:bg-stone-700 active:scale-95 transition cursor-pointer">
+          🏆 Bảng Xếp Hạng
         </button>
       </div>
       <div id="bestScoreStart" class="mt-3 text-xs font-semibold text-amber-200/80">Kỷ lục: 0 điểm</div>
@@ -288,6 +313,48 @@
     </div>
   </div>
 
+
+
+  <!-- Leaderboard Modal -->
+  <div id="boardOverlay" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm">
+    <div class="max-w-md w-full max-h-[88vh] overflow-y-auto rounded-3xl bg-stone-900/95 border border-yellow-300/45 p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-amber-200/15">
+        <div>
+          <h2 class="text-lg font-black text-yellow-300">🏆 BẢNG XẾP HẠNG</h2>
+          <p id="boardModeLabel" class="text-[11px] text-emerald-300">🌐 Đang kết nối server online...</p>
+        </div>
+        <button id="btnCloseBoard" type="button" class="w-8 h-8 rounded-xl bg-stone-800 text-stone-200 font-bold hover:bg-stone-700 transition">✕</button>
+      </div>
+      <div id="boardList" class="mt-3 flex flex-col gap-1.5"></div>
+      <button id="btnCloseBoardBottom" type="button" class="mt-4 w-full py-2.5 rounded-xl bg-yellow-400 text-stone-950 font-black text-sm uppercase hover:brightness-110 transition">
+        Đóng
+      </button>
+    </div>
+  </div>
+
+  <!-- Co-op Room Modal -->
+  <div id="coopOverlay" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm">
+    <div class="max-w-sm w-full rounded-3xl bg-stone-900/95 border border-emerald-400/50 p-5 text-center shadow-2xl">
+      <h2 class="text-xl font-black text-emerald-300">👥 CHẾ ĐỘ CHƠI CHUNG 2P</h2>
+      <p class="mt-1.5 text-xs text-stone-300 leading-relaxed">
+        Nhập cùng <strong class="text-emerald-300">mã phòng</strong> với bạn bè để chơi chung online qua server! Khi chưa có người vào, <strong class="text-amber-300">Lượm #2 (AI)</strong> sẽ tự chạy phụ bạn.
+      </p>
+      <p id="coopStatusBadge" class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-950/80 border border-emerald-400/30 text-[11px] font-bold text-stone-300">
+        ⏳ Đang kiểm tra kết nối server...
+      </p>
+      <div class="mt-3 flex items-center gap-2">
+        <input id="inputRoomCode" type="text" maxlength="6" placeholder="Mã phòng (VD: 1234)"
+          class="flex-1 px-3 py-2 rounded-xl bg-stone-950/80 border border-emerald-300/35 text-center font-mono text-sm font-black text-emerald-200 placeholder-stone-500">
+        <button id="btnGenRoom" type="button" class="px-3 py-2 rounded-xl bg-stone-800 border border-emerald-300/35 text-xs font-bold text-emerald-200 hover:bg-stone-700">Tạo mã</button>
+      </div>
+      <button id="btnLaunchCoop" type="button" class="mt-4 w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 text-stone-950 font-black text-sm uppercase hover:brightness-110 active:scale-95 transition">
+        CHƠI CÙNG ĐỒNG ĐỘI NGAY
+      </button>
+      <button id="btnCloseCoop" type="button" class="mt-2 w-full py-2 rounded-xl bg-stone-800 text-stone-300 font-bold text-xs hover:bg-stone-700">
+        Quay lại
+      </button>
+    </div>
+  </div>
 
   <!-- Shop Overlay -->
   <div id="shopOverlay" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm">
@@ -421,7 +488,22 @@
     // =========================================================================
     // STORAGE (Safe)
     // =========================================================================
+    // Dán URL Firebase Realtime Database miễn phí của bạn vào đây để BXH & phòng 2P đồng bộ online:
+    const SERVER_URL = 'https://luom-sever.onrender.com';
+    const FIREBASE_DB_URL = '';
     let bestScore = 0;
+    let playerName = 'Lượm';
+    let leaderboard = [
+      { name: 'Bác Nông Dân', score: 18500, stage: 6, lv: 9 },
+      { name: 'Chim Én Nhỏ', score: 12400, stage: 4, lv: 6 },
+      { name: 'Gió Đồng Lúa', score: 7800, stage: 3, lv: 4 }
+    ];
+    try {
+      const savedName = localStorage.getItem('chu_be_luom_2d_name');
+      if (savedName) playerName = savedName;
+      const savedBoard = JSON.parse(localStorage.getItem('chu_be_luom_2d_board') || 'null');
+      if (Array.isArray(savedBoard) && savedBoard.length) leaderboard = savedBoard;
+    } catch (e) {}
     const shopData = {
       bank: 0,
       hpLv: 0,       // max 10 (+1 max HP/lv)
@@ -730,6 +812,11 @@
       floatingTexts: [],
       wheatParticles: [],
       windRings: [],
+      tornadoes: [],
+      runDust: [],
+      coopEnabled: false,
+      coopRoom: '',
+      coopAlly: null,
       clouds: [],
       pollen: [],
       bgStars: [],
@@ -768,6 +855,8 @@
       shieldCd: 0,
       shieldMaxCd: 7.2,
       shieldCastAnim: 0,
+      tornadoCd: 0,
+      tornadoMaxCd: 5.2,
       novaCharge: 0,
       novaCastAnim: 0,
       afterimages: []
@@ -915,6 +1004,23 @@
       game.floatingTexts = [];
       game.wheatParticles = [];
       game.windRings = [];
+      game.tornadoes = [];
+      game.runDust = [];
+      game.coopAlly = game.coopEnabled ? {
+        x: Math.min(95, cw * 0.1),
+        y: groundY - 46,
+        vy: 0,
+        w: 34,
+        h: 46,
+        runPhase: 1.5,
+        shootTimer: 0.4,
+        onGround: true,
+        fanSwing: 0,
+        isOnline: false,
+        name: 'P2',
+        targetY: groundY - 46,
+        score: 0
+      } : null;
       game.boss = null;
       game.novaBeam = null;
 
@@ -939,6 +1045,8 @@
       player.shieldTimer = 0;
       player.shieldCd = 0;
       player.shieldCastAnim = 0;
+      player.tornadoCd = 0;
+      player.tornadoMaxCd = Math.max(2.0, 5.2 - shopData.cdLv * 0.35);
       player.novaCharge = 40;
       player.novaCastAnim = 0;
       player.afterimages = [];
@@ -970,11 +1078,13 @@
           spawnWheatBurst(player.x + player.w / 2, groundY - 4, 6);
         }
         sfxJump(isDouble);
+        if (typeof emitCoopAction === 'function') emitCoopAction('jump');
       }
     }
 
     function fireBullet() {
       if (game.mode !== 'playing' || game.shootCd > 0) return;
+      if (typeof emitCoopAction === 'function') emitCoopAction('shoot');
       game.shootCd = Math.max(0.055, 0.13 - shopData.fireRateLv * 0.009);
       player.recoil = 6;
       player.muzzleFlash = 0.08;
@@ -1016,6 +1126,7 @@
       spawnParticles(player.x, player.y + player.h / 2, '#38bdf8', 16, 260);
       sfxDash();
       addFloatText(player.x + 24, player.y - 14, 'LƯỚT GIÓ!', '#7dd3fc');
+      if (typeof emitCoopAction === 'function') emitCoopAction('dash');
     }
 
     function doShield() {
@@ -1027,6 +1138,7 @@
       spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#e879f9', 20, 190);
       sfxShield();
       addFloatText(player.x + 18, player.y - 18, 'KHIÊN BẢO VỆ', '#e9d5ff');
+      if (typeof emitCoopAction === 'function') emitCoopAction('shield');
     }
 
     function doNova() {
@@ -1061,6 +1173,28 @@
       if (game.boss) {
         damageBoss(45 + (shopData.level - 1) * 4 + shopData.dmgLv * 6);
       }
+    }
+
+
+    function doTornado() {
+      if (game.mode !== 'playing' || player.tornadoCd > 0) return;
+      player.tornadoCd = player.tornadoMaxCd;
+      player.muzzleFlash = 0.12;
+      game.tornadoes.push({
+        x: player.x + player.w + 10,
+        y: groundY - 48,
+        vx: 375,
+        w: 58,
+        h: 120,
+        life: 3.2,
+        hitTick: 0,
+        spin: 0
+      });
+      game.windRings.push({ x: player.x + player.w, y: player.y + player.h * 0.5, r: 10, maxR: 72, color: '#2dd4bf', life: 0.38, maxLife: 0.38 });
+      spawnWheatBurst(player.x + player.w, groundY - 10, 16);
+      sfxDash();
+      addFloatText(player.x + 28, player.y - 18, 'LỐC XOÁY QUẠT!', '#5eead4');
+      if (typeof emitCoopAction === 'function') emitCoopAction('tornado');
     }
 
     function damagePlayer(dmg = 1) {
@@ -1123,6 +1257,7 @@
       game.mode = victory ? 'victory' : 'gameover';
       saveBest(game.score);
       saveShop();
+      submitScoreToBoard(playerName, Math.floor(game.score), game.stageIdx + 1, shopData.level);
       elControlsBar.classList.add('hidden');
       elEndOverlay.classList.remove('hidden');
 
@@ -1651,6 +1786,92 @@
         if (game.novaBeam.timer <= 0) game.novaBeam = null;
       }
 
+
+      // Tornado cooldown & AI
+      if (player.tornadoCd > 0) player.tornadoCd = Math.max(0, player.tornadoCd - dt);
+      for (let i = game.tornadoes.length - 1; i >= 0; i--) {
+        const tn = game.tornadoes[i];
+        tn.x += tn.vx * dt;
+        tn.spin += dt * 16;
+        tn.life -= dt;
+        tn.hitTick -= dt;
+        // Shred enemy bullets in path
+        for (let j = game.enemyBullets.length - 1; j >= 0; j--) {
+          const eb = game.enemyBullets[j];
+          if (Math.abs(eb.x - tn.x) < 42 && Math.abs(eb.y - tn.y) < 72) {
+            spawnParticles(eb.x, eb.y, '#5eead4', 5, 110);
+            game.enemyBullets.splice(j, 1);
+          }
+        }
+        // Shred hay bales
+        for (let j = game.obstacles.length - 1; j >= 0; j--) {
+          const o = game.obstacles[j];
+          if (Math.abs(o.x - tn.x) < 42) {
+            spawnWheatBurst(o.x, o.y, 8);
+            game.score += 15;
+            game.obstacles.splice(j, 1);
+          }
+        }
+        // Hit boss repeatedly!
+        if (game.boss && !game.boss.dying && tn.hitTick <= 0 && Math.abs(game.boss.x - tn.x) < game.boss.r + 36) {
+          tn.hitTick = 0.22;
+          const dmg = 16 + shopData.dmgLv * 3 + (shopData.level - 1) * 1.4;
+          damageBoss(dmg);
+          spawnParticles(game.boss.x, game.boss.y, '#5eead4', 8, 170);
+        }
+        if (tn.life <= 0 || tn.x > cw + 80) game.tornadoes.splice(i, 1);
+      }
+
+      // Rich running dust puffs & step sparkles!
+      if (player.onGround && Math.random() < (player.boostTimer > 0 ? 0.95 : 0.48)) {
+        game.runDust.push({
+          x: player.x + 8 + Math.random() * 14,
+          y: groundY - 3,
+          vx: -80 - Math.random() * 110,
+          vy: -20 - Math.random() * 48,
+          r: 4 + Math.random() * 6,
+          col: player.boostTimer > 0 ? '#fde047' : 'rgba(254, 243, 199, 0.72)',
+          life: 0.42 + Math.random() * 0.25,
+          maxLife: 0.65
+        });
+      }
+      for (let i = game.runDust.length - 1; i >= 0; i--) {
+        const d = game.runDust[i];
+        d.x += d.vx * dt; d.y += d.vy * dt; d.r += dt * 10; d.life -= dt;
+        if (d.life <= 0) game.runDust.splice(i, 1);
+      }
+
+      // Co-op Companion (#2 Lượm): real-time online partner via Socket.IO, or AI fallback!
+      if (game.coopAlly) {
+        const al = game.coopAlly;
+        al.runPhase += dt * 13;
+        if (al.fanSwing > 0) al.fanSwing = Math.max(0, al.fanSwing - dt * 5);
+        if (al.isOnline) {
+          al.y += (al.targetY - al.y) * Math.min(1, dt * 14);
+        } else {
+          const nearHay = game.obstacles.find(o => o.x > al.x + 15 && o.x < al.x + 95);
+          if (nearHay && al.onGround) { al.vy = -610; al.onGround = false; }
+          al.vy += 1720 * dt;
+          al.y += al.vy * dt;
+          if (al.y >= groundY - al.h) { al.y = groundY - al.h; al.vy = 0; al.onGround = true; }
+          al.shootTimer -= dt;
+          if (game.boss && !game.boss.dying && al.shootTimer <= 0) {
+            al.shootTimer = 0.55;
+            al.fanSwing = 1;
+            game.bullets.push({
+              x: al.x + al.w + 4,
+              y: al.y + al.h * 0.45,
+              vx: 760,
+              vy: (game.boss.y - al.y) * 0.9,
+              r: 8,
+              dmg: 6 + shopData.level * 0.6,
+              rot: 0
+            });
+          }
+        }
+        if (typeof emitCoopState === 'function') emitCoopState(dt);
+      }
+
       // Particles, Wheat Stalks, Wind Rings, Floating Texts
       for (let i = game.particles.length - 1; i >= 0; i--) {
         const pt = game.particles[i];
@@ -1734,6 +1955,12 @@
         elProgressBar.style.width = `${pct}%`;
       }
 
+      const cdTn = document.getElementById('cdTornado');
+      const btnTn = document.getElementById('btnTornado');
+      if (cdTn && btnTn) {
+        cdTn.style.height = `${(player.tornadoCd / player.tornadoMaxCd) * 100}%`;
+        btnTn.classList.toggle('cooling', player.tornadoCd > 0);
+      }
       elCdDash.style.height = `${(player.dashCd / player.dashMaxCd) * 100}%`;
       elBtnDash.classList.toggle('cooling', player.dashCd > 0);
       elCdShield.style.height = `${(player.shieldCd / player.shieldMaxCd) * 100}%`;
@@ -2476,6 +2703,56 @@
         ctx.restore();
       }
 
+
+      // Running dust puffs & speed sparkles
+      for (const d of game.runDust) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, d.life / d.maxLife);
+        ctx.fillStyle = d.col;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Co-op Ally (#2 Lượm)
+      if (game.coopAlly) {
+        const al = game.coopAlly;
+        ctx.save();
+        ctx.translate(al.x + al.w / 2, al.y + al.h / 2);
+        ctx.fillStyle = '#0d9488';
+        ctx.beginPath(); ctx.roundRect(-11, -6, 22, 18, 6); ctx.fill();
+        ctx.fillStyle = '#f1c27d';
+        ctx.beginPath(); ctx.arc(1, -14, 11, 0, Math.PI * 2); ctx.fill();
+        // Teal cap
+        ctx.fillStyle = '#0f766e';
+        ctx.beginPath(); ctx.roundRect(-10, -25, 22, 9, 4); ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(5, -20, 2.5, 0, Math.PI * 2); ctx.fill();
+        // Name tag
+        ctx.font = 'bold 9px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#5eead4';
+        ctx.fillText(al.isOnline ? al.name : 'P2 (AI)', 0, -30);
+        ctx.restore();
+      }
+
+      // Spinning Tornado Fan Gusts
+      for (const tn of game.tornadoes) {
+        ctx.save();
+        ctx.translate(tn.x, tn.y);
+        for (let k = 0; k < 6; k++) {
+          const yOff = 44 - k * 17;
+          const rw = 16 + k * 7 + Math.sin(tn.spin + k) * 4;
+          ctx.strokeStyle = k % 2 === 0 ? 'rgba(94, 234, 212, 0.9)' : 'rgba(254, 240, 138, 0.85)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(Math.sin(tn.spin + k * 0.8) * 5, yOff, rw, 8, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       // Hero Lượm
       drawLuomHero();
 
@@ -2678,6 +2955,314 @@
     document.getElementById('btnCloseShop').addEventListener('click', closeShop);
     document.getElementById('btnCloseShopBottom').addEventListener('click', closeShop);
 
+
+    // =========================================================================
+    // LEADERBOARD & CO-OP ROOM LOGIC
+    // =========================================================================
+    const elBoardOverlay = document.getElementById('boardOverlay');
+    const elBoardList = document.getElementById('boardList');
+    const elCoopOverlay = document.getElementById('coopOverlay');
+    const elInputName = document.getElementById('inputPlayerName');
+    const elInputRoom = document.getElementById('inputRoomCode');
+    elInputName.value = playerName === 'Lượm' ? '' : playerName;
+
+    elInputName.addEventListener('input', () => {
+      playerName = elInputName.value.trim() || 'Lượm';
+      try { localStorage.setItem('chu_be_luom_2d_name', playerName); } catch (e) {}
+    });
+
+    const elBoardModeLabel = document.getElementById('boardModeLabel');
+    const elCoopStatusBadge = document.getElementById('coopStatusBadge');
+
+    let coopSocket = null;
+    let coopStateTimer = 0;
+
+    function setCoopBadge(text, tone) {
+      if (!elCoopStatusBadge) return;
+      elCoopStatusBadge.textContent = text;
+      elCoopStatusBadge.className = 'mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-950/80 border text-[11px] font-bold ' + (
+        tone === 'ok' ? 'border-emerald-400/50 text-emerald-300' :
+        tone === 'warn' ? 'border-amber-400/50 text-amber-300' :
+        'border-stone-600 text-stone-300'
+      );
+    }
+
+    function ensureSocketLoaded() {
+      if (!SERVER_URL) {
+        setCoopBadge('📱 Chế độ offline (AI Lượm #2)', 'idle');
+        return;
+      }
+      if (coopSocket && coopSocket.connected) {
+        setCoopBadge('🟢 Server online sẵn sàng!', 'ok');
+        return;
+      }
+      if (window.io && !coopSocket) {
+        initCoopSocket();
+        return;
+      }
+      if (document.getElementById('luom-socketio-script')) return;
+      const sc = document.createElement('script');
+      sc.id = 'luom-socketio-script';
+      sc.src = SERVER_URL.replace(/\/$/, '') + '/socket.io/socket.io.js';
+      sc.async = true;
+      sc.onload = () => initCoopSocket();
+      sc.onerror = () => setCoopBadge('⚠️ Server đang ngủ hoặc offline (AI hỗ trợ)', 'warn');
+      document.head.appendChild(sc);
+    }
+
+    function initCoopSocket() {
+      if (!window.io || coopSocket) return;
+      try {
+        coopSocket = window.io(SERVER_URL, {
+          transports: ['websocket', 'polling'],
+          timeout: 12000
+        });
+      } catch (e) {
+        setCoopBadge('⚠️ Chưa kết nối được server', 'warn');
+        return;
+      }
+
+      coopSocket.on('connect', () => {
+        setCoopBadge('🟢 Server online sẵn sàng!', 'ok');
+        if (game.coopEnabled && game.coopRoom) {
+          coopSocket.emit('join_room', { room: game.coopRoom, name: playerName });
+        }
+      });
+
+      coopSocket.on('disconnect', () => {
+        setCoopBadge('⚠️ Mất kết nối server — dùng AI tạm', 'warn');
+        if (game.coopAlly) {
+          game.coopAlly.isOnline = false;
+          game.coopAlly.name = 'P2';
+        }
+      });
+
+      coopSocket.on('room_state', (data = {}) => {
+        const players = Array.isArray(data.players) ? data.players : [];
+        const partner = players.find(p => p.id !== coopSocket.id);
+        if (partner) {
+          if (game.coopAlly) {
+            game.coopAlly.isOnline = true;
+            game.coopAlly.name = partner.name || 'P2';
+          }
+          setCoopBadge(`🟢 Đã ghép đôi: ${partner.name || 'Bạn chơi'}`, 'ok');
+          if (game.mode === 'playing') showBanner(`ĐÃ GHÉP ĐÔI: ${partner.name || 'P2'}`, 2.0);
+        } else {
+          if (game.coopAlly) {
+            game.coopAlly.isOnline = false;
+            game.coopAlly.name = 'P2';
+          }
+          setCoopBadge(`🟢 Phòng ${data.room || game.coopRoom} • Đang chờ người thứ 2...`, 'ok');
+        }
+      });
+
+      coopSocket.on('room_full', (data = {}) => {
+        setCoopBadge('⚠️ Phòng đã đủ 2 người chơi!', 'warn');
+        showBanner(data.message || 'PHÒNG ĐÃ ĐỦ 2 NGƯỜI!', 2.2);
+      });
+
+      coopSocket.on('partner_state', (st = {}) => {
+        if (!game.coopAlly) return;
+        game.coopAlly.isOnline = true;
+        game.coopAlly.name = st.name || 'P2';
+        game.coopAlly.targetY = Math.max(40, Math.min(groundY - game.coopAlly.h, groundY - game.coopAlly.h - (Number(st.y) || 0)));
+        game.coopAlly.fanSwing = Number(st.fanSwing) || game.coopAlly.fanSwing;
+        game.coopAlly.score = Number(st.score) || 0;
+      });
+
+      coopSocket.on('partner_action', (act = {}) => {
+        if (!game.coopAlly || game.mode !== 'playing') return;
+        const al = game.coopAlly;
+        if (act.type === 'shoot') {
+          al.fanSwing = 1;
+          game.bullets.push({
+            x: al.x + al.w + 4,
+            y: al.y + al.h * 0.45,
+            vx: 760,
+            vy: game.boss ? (game.boss.y - al.y) * 0.85 : 0,
+            r: 8,
+            dmg: 6 + shopData.level * 0.6,
+            rot: 0
+          });
+        } else if (act.type === 'tornado') {
+          al.fanSwing = 1;
+          game.tornadoes.push({
+            x: al.x + al.w + 8,
+            y: groundY - 48,
+            vx: 365,
+            w: 52,
+            h: 112,
+            life: 2.6,
+            hitTick: 0,
+            spin: 0
+          });
+        } else if (act.type === 'dash') {
+          game.windRings.push({ x: al.x, y: al.y + al.h / 2, r: 8, maxR: 48, color: '#5eead4', life: 0.32, maxLife: 0.32 });
+        } else if (act.type === 'shield') {
+          game.windRings.push({ x: al.x + al.w / 2, y: al.y + al.h / 2, r: 10, maxR: 60, color: '#d8b4fe', life: 0.35, maxLife: 0.35 });
+        }
+      });
+
+      coopSocket.on('partner_left', (data = {}) => {
+        if (game.coopAlly) {
+          game.coopAlly.isOnline = false;
+          game.coopAlly.name = 'P2';
+        }
+        setCoopBadge('🟡 Đồng đội đã rời — AI hỗ trợ!', 'warn');
+        if (game.mode === 'playing') showBanner(`${data.name || 'P2'} ĐÃ RỜI • AI HỖ TRỢ`, 2.0);
+      });
+
+      coopSocket.on('scores_updated', (top = []) => {
+        if (Array.isArray(top) && top.length) {
+          leaderboard = top.slice(0, 10);
+          try { localStorage.setItem('chu_be_luom_2d_board', JSON.stringify(leaderboard)); } catch (e) {}
+          if (!elBoardOverlay.classList.contains('hidden')) renderBoardRows(leaderboard);
+        }
+      });
+    }
+
+    function emitCoopState(dt) {
+      if (!coopSocket || !coopSocket.connected || !game.coopEnabled || !game.coopRoom) return;
+      coopStateTimer += dt;
+      if (coopStateTimer < 0.065) return;
+      coopStateTimer = 0;
+      const heightOffGround = Math.max(0, (groundY - player.h) - player.y);
+      coopSocket.emit('player_state', {
+        y: Math.round(heightOffGround),
+        vy: Math.round(player.vy),
+        score: game.score,
+        stage: game.stageIdx + 1,
+        lv: shopData.level,
+        hp: player.hp,
+        maxHp: player.maxHp,
+        fanSwing: player.fanSwing
+      });
+    }
+
+    function emitCoopAction(type) {
+      if (!coopSocket || !coopSocket.connected || !game.coopEnabled || !game.coopRoom) return;
+      coopSocket.emit('player_action', { type });
+    }
+
+    function renderBoardRows(rows) {
+      elBoardList.innerHTML = rows.slice(0, 10).map((r, i) => {
+        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+        return `<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-stone-950/75 border border-amber-200/15 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-black w-6 text-center shrink-0">${medal}</span>
+            <span class="font-bold text-amber-100 truncate">${String(r.name || 'Lượm')}</span>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0 font-mono text-[11px]">
+            <span class="text-stone-400">M${r.stage || 1} • Lv${r.lv || 1}</span>
+            <span class="text-yellow-300 font-black">${Number(r.score || 0).toLocaleString('en-US')}</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function submitScoreToBoard(name, score, stage, lv) {
+      if (score <= 0) return;
+      const cleanName = (name || 'Lượm').trim().slice(0, 20) || 'Lượm';
+      leaderboard.push({ name: cleanName, score, stage, lv });
+      leaderboard.sort((a, b) => b.score - a.score);
+      leaderboard = leaderboard.slice(0, 10);
+      try { localStorage.setItem('chu_be_luom_2d_board', JSON.stringify(leaderboard)); } catch (e) {}
+      if (SERVER_URL) {
+        fetch(SERVER_URL.replace(/\/$/, '') + '/api/scores', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: cleanName, score, stage, lv })
+        }).then(r => r.json()).then(res => {
+          if (res && Array.isArray(res.top) && res.top.length) {
+            leaderboard = res.top.slice(0, 10);
+            try { localStorage.setItem('chu_be_luom_2d_board', JSON.stringify(leaderboard)); } catch (e) {}
+          }
+        }).catch(() => {});
+      } else if (FIREBASE_DB_URL) {
+        fetch(FIREBASE_DB_URL.replace(/\/$/, '') + '/scores.json', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: cleanName, score, stage, lv, ts: Date.now() })
+        }).catch(() => {});
+      }
+    }
+
+    function renderBoard() {
+      renderBoardRows(leaderboard);
+      if (SERVER_URL) {
+        if (elBoardModeLabel) elBoardModeLabel.textContent = '⏳ Đang tải Top 10 từ server online...';
+        fetch(SERVER_URL.replace(/\/$/, '') + '/api/scores?limit=10')
+          .then(r => r.json())
+          .then(list => {
+            if (Array.isArray(list) && list.length) {
+              leaderboard = list.slice(0, 10);
+              try { localStorage.setItem('chu_be_luom_2d_board', JSON.stringify(leaderboard)); } catch (e) {}
+              renderBoardRows(leaderboard);
+            }
+            if (elBoardModeLabel) elBoardModeLabel.textContent = '🌐 Online • Đã đồng bộ server trực tiếp';
+          }).catch(() => {
+            if (elBoardModeLabel) elBoardModeLabel.textContent = '📱 Server đang ngủ/offline — hiện điểm lưu máy';
+          });
+      } else if (FIREBASE_DB_URL) {
+        fetch(FIREBASE_DB_URL.replace(/\/$/, '') + '/scores.json')
+          .then(r => r.json())
+          .then(data => {
+            if (!data) return;
+            const list = Object.values(data).sort((a, b) => (b.score || 0) - (a.score || 0));
+            if (list.length) renderBoardRows(list);
+          }).catch(() => {});
+      }
+    }
+
+    function openBoard() {
+      renderBoard();
+      ensureSocketLoaded();
+      elBoardOverlay.classList.remove('hidden');
+    }
+    document.getElementById('btnBoardHud').addEventListener('click', () => {
+      if (game.mode === 'playing') game.mode = 'paused';
+      openBoard();
+    });
+    document.getElementById('btnBoardStart').addEventListener('click', openBoard);
+    document.getElementById('btnCloseBoard').addEventListener('click', () => {
+      elBoardOverlay.classList.add('hidden');
+      if (game.mode === 'paused' && elPauseOverlay.classList.contains('hidden')) game.mode = 'playing';
+    });
+    document.getElementById('btnCloseBoardBottom').addEventListener('click', () => {
+      elBoardOverlay.classList.add('hidden');
+      if (game.mode === 'paused' && elPauseOverlay.classList.contains('hidden')) game.mode = 'playing';
+    });
+
+    document.getElementById('btnStartCoop').addEventListener('click', () => {
+      elCoopOverlay.classList.remove('hidden');
+      ensureSocketLoaded();
+      if (SERVER_URL) {
+        fetch(SERVER_URL.replace(/\/$/, '') + '/health')
+          .then(r => r.json())
+          .then(h => {
+            if (h && h.ok) setCoopBadge(`🟢 Online (${h.playersOnline || 0} người đang mở)`, 'ok');
+          })
+          .catch(() => setCoopBadge('⏳ Server đang thức dậy (chờ vài giây)...', 'warn'));
+      }
+    });
+    document.getElementById('btnGenRoom').addEventListener('click', () => {
+      elInputRoom.value = String(1000 + Math.floor(Math.random() * 9000));
+    });
+    document.getElementById('btnCloseCoop').addEventListener('click', () => elCoopOverlay.classList.add('hidden'));
+    document.getElementById('btnLaunchCoop').addEventListener('click', () => {
+      game.coopEnabled = true;
+      game.coopRoom = (elInputRoom.value.trim() || '1234').toUpperCase();
+      elCoopOverlay.classList.add('hidden');
+      ensureSocketLoaded();
+      startGame();
+      if (coopSocket && coopSocket.connected) {
+        coopSocket.emit('join_room', { room: game.coopRoom, name: playerName });
+      }
+      showBanner(`CHƠI CHUNG 2P • PHÒNG ${game.coopRoom}`, 2.2);
+    });
+
+    document.getElementById('btnTornado').addEventListener('pointerdown', e => { e.preventDefault(); doTornado(); });
+
     // =========================================================================
     // CONTROLS
     // =========================================================================
@@ -2724,6 +3309,7 @@
       if (e.code === 'KeyK' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') doDash();
       if (e.code === 'KeyL' || e.code === 'KeyX') doShield();
       if (e.code === 'KeyU' || e.code === 'KeyC') doNova();
+      if (e.code === 'KeyI' || e.code === 'KeyV') doTornado();
       if (e.code === 'KeyP' || e.code === 'Escape') {
         if (game.mode === 'playing') { game.mode = 'paused'; elPauseOverlay.classList.remove('hidden'); }
         else if (game.mode === 'paused') { game.mode = 'playing'; elPauseOverlay.classList.add('hidden'); }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chu-be-luom-2d-v6';
+const CACHE_NAME = 'chu-be-luom-2d-v8';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', event => {
