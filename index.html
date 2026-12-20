@@ -284,7 +284,7 @@
           BẮT ĐẦU
         </button>
         <button id="btnStartCoop" type="button" class="px-3.5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-stone-950 font-black text-xs sm:text-sm hover:brightness-110 active:scale-95 transition cursor-pointer">
-          👥 2P
+          👥 4P
         </button>
       </div>
 
@@ -335,9 +335,9 @@
   <!-- Co-op Room Modal -->
   <div id="coopOverlay" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm">
     <div class="max-w-sm w-full rounded-3xl bg-stone-900/95 border border-emerald-400/50 p-5 text-center shadow-2xl">
-      <h2 class="text-xl font-black text-emerald-300">👥 CHẾ ĐỘ CHƠI CHUNG 2P</h2>
+      <h2 class="text-xl font-black text-emerald-300">👥 CHẾ ĐỘ CHƠI CHUNG 4P</h2>
       <p class="mt-1.5 text-xs text-stone-300 leading-relaxed">
-        Nhập cùng <strong class="text-emerald-300">mã phòng</strong> với bạn bè để chơi chung online qua server! Khi chưa có người vào, <strong class="text-amber-300">Lượm #2 (AI)</strong> sẽ tự chạy phụ bạn.
+        Nhập cùng <strong class="text-emerald-300">mã phòng</strong> (tối đa <strong class="text-yellow-300">4 người/phòng</strong>) để chạy chung online! Khi chưa đủ người, <strong class="text-amber-300">Lượm #2 (AI)</strong> sẽ tự hỗ trợ.
       </p>
       <p id="coopStatusBadge" class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-950/80 border border-emerald-400/30 text-[11px] font-bold text-stone-300">
         ⏳ Đang kiểm tra kết nối server...
@@ -353,6 +353,23 @@
       <button id="btnCloseCoop" type="button" class="mt-2 w-full py-2 rounded-xl bg-stone-800 text-stone-300 font-bold text-xs hover:bg-stone-700">
         Quay lại
       </button>
+    </div>
+  </div>
+
+
+  <!-- Spectator Bar (khi chết trong chế độ chơi chung) -->
+  <div id="spectateBar" class="hidden absolute inset-x-0 bottom-24 z-30 flex justify-center px-3 pointer-events-none">
+    <div class="pointer-events-auto max-w-sm w-full rounded-2xl bg-stone-950/92 border border-rose-400/60 p-3 shadow-2xl text-center backdrop-blur-md">
+      <div class="text-xs font-black text-rose-300">👁 BẠN ĐÃ GỤC — ĐANG XEM ĐỒNG ĐỘI CHƠI</div>
+      <div class="text-[11px] text-stone-300 mt-0.5">Mua <strong class="text-amber-300">Hồi Sinh</strong> trong Cửa Hàng để tiếp tục vào trận!</div>
+      <div class="mt-2.5 flex items-center gap-2">
+        <button id="btnSpectateRevive" type="button" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 text-stone-950 font-black text-xs uppercase hover:brightness-110 active:scale-95 transition">
+          ❤️ Hồi Sinh
+        </button>
+        <button id="btnSpectateExit" type="button" class="px-3 py-2 rounded-xl bg-stone-800 border border-stone-600 text-stone-200 font-bold text-xs hover:bg-stone-700 transition">
+          Kết thúc
+        </button>
+      </div>
     </div>
   </div>
 
@@ -513,8 +530,14 @@
       fireRateLv: 0, // max 8 (faster shooting)
       magBaseLv: 0,  // max 8 (larger base magnet radius)
       starMultLv: 0, // max 6 (extra bank stars per pickup)
-      novaRateLv: 0, // max 8 (faster Nova recharge)
-      level: 1,      // max 50
+      novaRateLv: 0,    // max 8 (faster Nova recharge)
+      critLv: 0,        // max 8 (+6% chance 2x crit)
+      tornadoDmgLv: 0,  // max 8 (+35% tornado dmg)
+      xpBoostLv: 0,     // max 8 (+15% XP gain)
+      armorLv: 0,       // max 6 (+8% block dmg chance)
+      reviveCards: 0,   // Thẻ Hồi Sinh dùng khi chơi chung
+      bossGatePending: false, // Phải hạ Boss ở mốc Lv.10,15,20...
+      level: 1,         // max 50
       xp: 0,
       ownedSkins: ['red'],
       equippedSkin: 'red'
@@ -748,21 +771,34 @@
     }
 
     function xpNeededFor(lv) {
-      return 35 + lv * 22;
+      return Math.round(50 + lv * 34 + lv * lv * 4.2);
+    }
+
+    function isBossGateLevel(lv) {
+      return lv >= 10 && lv < MAX_LEVEL && lv % 5 === 0;
     }
 
     function gainXp(amount) {
       if (shopData.level >= MAX_LEVEL) return;
-      shopData.xp += amount;
+      const bonus = Math.round(amount * (1 + (shopData.xpBoostLv || 0) * 0.15));
+      shopData.xp += bonus;
       let leveled = false;
       while (shopData.level < MAX_LEVEL && shopData.xp >= xpNeededFor(shopData.level)) {
+        if (shopData.bossGatePending) {
+          shopData.xp = xpNeededFor(shopData.level) - 1;
+          break;
+        }
         shopData.xp -= xpNeededFor(shopData.level);
         shopData.level++;
         leveled = true;
-        // Every 5 levels grants +1 permanent max HP immediately
         if (shopData.level % 5 === 0) {
           player.maxHp = 5 + shopData.hpLv + Math.floor(shopData.level / 5);
           player.hp = Math.min(player.maxHp, player.hp + 1);
+        }
+        // Cột mốc Lv.10, 15, 20... phải đánh Boss mới lên cấp tiếp!
+        if (isBossGateLevel(shopData.level)) {
+          shopData.bossGatePending = true;
+          showBanner(`⚔️ MỐC Lv.${shopData.level}! HÃY HẠ BOSS ĐỂ MỞ CẤP TIẾP!`, 2.6);
         }
         game.windRings.push({ x: player.x + player.w / 2, y: player.y + player.h / 2, r: 16, maxR: 130, color: '#fef08a', life: 0.55, maxLife: 0.55 });
         spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#fde047', 24, 240);
@@ -772,7 +808,9 @@
         saveShop();
         sfxWin();
         addFloatText(player.x + 25, player.y - 34, `LÊN CẤP Lv.${shopData.level}!`, '#fef08a');
-        showBanner(`🎉 LƯỢM LÊN CẤP ${shopData.level}${shopData.level === MAX_LEVEL ? ' (TỐI ĐA)' : ''}!`, 2.0);
+        if (!isBossGateLevel(shopData.level)) {
+          showBanner(`🎉 LƯỢM LÊN CẤP ${shopData.level}${shopData.level === MAX_LEVEL ? ' (TỐI ĐA)' : ''}!`, 2.0);
+        }
       }
     }
 
@@ -816,7 +854,9 @@
       runDust: [],
       coopEnabled: false,
       coopRoom: '',
-      coopAlly: null,
+      coopAllies: [],
+      spectating: false,
+      revivesUsed: 0,
       clouds: [],
       pollen: [],
       bgStars: [],
@@ -1006,8 +1046,13 @@
       game.windRings = [];
       game.tornadoes = [];
       game.runDust = [];
-      game.coopAlly = game.coopEnabled ? {
-        x: Math.min(95, cw * 0.1),
+      game.spectating = false;
+      game.revivesUsed = 0;
+      const spBar = document.getElementById('spectateBar'); if (spBar) spBar.classList.add('hidden');
+      game.coopAllies = game.coopEnabled ? [{
+        id: '__ai__',
+        slot: 2,
+        x: Math.min(96, cw * 0.1),
         y: groundY - 46,
         vy: 0,
         w: 34,
@@ -1020,7 +1065,7 @@
         name: 'P2',
         targetY: groundY - 46,
         score: 0
-      } : null;
+      }] : [];
       game.boss = null;
       game.novaBeam = null;
 
@@ -1083,7 +1128,7 @@
     }
 
     function fireBullet() {
-      if (game.mode !== 'playing' || game.shootCd > 0) return;
+      if (game.mode !== 'playing' || game.spectating || game.shootCd > 0) return;
       if (typeof emitCoopAction === 'function') emitCoopAction('shoot');
       game.shootCd = Math.max(0.055, 0.13 - shopData.fireRateLv * 0.009);
       player.recoil = 6;
@@ -1116,7 +1161,7 @@
     }
 
     function doDash() {
-      if (game.mode !== 'playing' || player.dashCd > 0) return;
+      if (game.mode !== 'playing' || game.spectating || player.dashCd > 0) return;
       player.dashTimer = 0.32;
       player.dashCd = player.dashMaxCd;
       player.invuln = Math.max(player.invuln, 0.38);
@@ -1130,7 +1175,7 @@
     }
 
     function doShield() {
-      if (game.mode !== 'playing' || player.shieldCd > 0) return;
+      if (game.mode !== 'playing' || game.spectating || player.shieldCd > 0) return;
       player.shieldTimer = 4.4;
       player.shieldCd = player.shieldMaxCd;
       player.shieldCastAnim = 0.45;
@@ -1177,7 +1222,7 @@
 
 
     function doTornado() {
-      if (game.mode !== 'playing' || player.tornadoCd > 0) return;
+      if (game.mode !== 'playing' || game.spectating || player.tornadoCd > 0) return;
       player.tornadoCd = player.tornadoMaxCd;
       player.muzzleFlash = 0.12;
       game.tornadoes.push({
@@ -1198,7 +1243,14 @@
     }
 
     function damagePlayer(dmg = 1) {
-      if (player.invuln > 0 || player.dashTimer > 0 || player.boostTimer > 0) return;
+      if (game.spectating || player.invuln > 0 || player.dashTimer > 0 || player.boostTimer > 0) return;
+      if (shopData.armorLv > 0 && Math.random() < shopData.armorLv * 0.08) {
+        player.invuln = 0.5;
+        addFloatText(player.x + 12, player.y - 16, 'ÁO GIÁP ĐỠ!', '#fde047');
+        spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#fde047', 12, 160);
+        sfxShield();
+        return;
+      }
       if (player.shieldTimer > 0) {
         player.shieldTimer = 0;
         player.invuln = 0.75;
@@ -1217,14 +1269,25 @@
       spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#f43f5e', 16, 200);
       sfxHit();
       if (player.hp <= 0) {
-        endGame(false);
+        if (game.coopEnabled && game.coopAllies && game.coopAllies.length > 0) {
+          game.spectating = true;
+          const spBar = document.getElementById('spectateBar');
+          if (spBar) spBar.classList.remove('hidden');
+          showBanner('👁 ĐANG XEM ĐỒNG ĐỘI — MUA HỒI SINH ĐỂ VÀO LẠI!', 2.6);
+          if (typeof emitCoopAction === 'function') emitCoopAction('dead');
+        } else {
+          endGame(false);
+        }
       }
     }
 
     function damageBoss(dmg) {
       const b = game.boss;
       if (!b || b.dying) return;
-      b.hp = Math.max(0, b.hp - dmg);
+      const isCrit = (shopData.critLv || 0) > 0 && Math.random() < shopData.critLv * 0.06;
+      const finalDmg = isCrit ? Math.round(dmg * 2) : dmg;
+      if (isCrit) addFloatText(b.x + (Math.random() - 0.5) * 30, b.y - 26, `CHÍ MẠNG -${finalDmg}!`, '#fef08a');
+      b.hp = Math.max(0, b.hp - finalDmg);
       b.hitFlash = 0.12;
       game.score += dmg;
       if (b.hp <= 0) {
@@ -1238,7 +1301,12 @@
         game.enemyBullets = [];
         game.score += 350 + game.stageIdx * 200;
         game.bossesDefeated++;
-        gainXp(55 + game.stageIdx * 4);
+        if (shopData.bossGatePending) {
+          shopData.bossGatePending = false;
+          saveShop();
+          addFloatText(player.x + 25, player.y - 52, '🔓 MỞ KHÓA CẤP TIẾP!', '#5eead4');
+        }
+        gainXp(65 + game.stageIdx * 5);
 
         player.hp = Math.min(player.maxHp, player.hp + 2);
         for (let i = 0; i < 14; i++) {
@@ -1364,8 +1432,8 @@
         y: groundY - 165,
         baseY: groundY - 165,
         r: game.stageIdx === 999 ? 80 : (game.stageIdx >= 20 ? 68 : (game.stageIdx >= 10 ? 63 : 58)),
-        hp: Math.round(st.bossHp * (1.45 + Math.min(2.2, game.stageIdx * 0.022))),
-        maxHp: Math.round(st.bossHp * (1.45 + Math.min(2.2, game.stageIdx * 0.022))),
+        hp: Math.round(st.bossHp * (2.6 + Math.min(4.0, game.stageIdx * 0.04))),
+        maxHp: Math.round(st.bossHp * (2.6 + Math.min(4.0, game.stageIdx * 0.04))),
         attackTimer: 1.75,
         pattern: 0,
         bob: 0,
@@ -1815,7 +1883,7 @@
         // Hit boss repeatedly!
         if (game.boss && !game.boss.dying && tn.hitTick <= 0 && Math.abs(game.boss.x - tn.x) < game.boss.r + 36) {
           tn.hitTick = 0.22;
-          const dmg = 16 + shopData.dmgLv * 3 + (shopData.level - 1) * 1.4;
+          const dmg = Math.round((16 + shopData.dmgLv * 3 + (shopData.level - 1) * 1.4) * (1 + (shopData.tornadoDmgLv || 0) * 0.35));
           damageBoss(dmg);
           spawnParticles(game.boss.x, game.boss.y, '#5eead4', 8, 170);
         }
@@ -1841,32 +1909,36 @@
         if (d.life <= 0) game.runDust.splice(i, 1);
       }
 
-      // Co-op Companion (#2 Lượm): real-time online partner via Socket.IO, or AI fallback!
-      if (game.coopAlly) {
-        const al = game.coopAlly;
-        al.runPhase += dt * 13;
-        if (al.fanSwing > 0) al.fanSwing = Math.max(0, al.fanSwing - dt * 5);
-        if (al.isOnline) {
-          al.y += (al.targetY - al.y) * Math.min(1, dt * 14);
-        } else {
-          const nearHay = game.obstacles.find(o => o.x > al.x + 15 && o.x < al.x + 95);
-          if (nearHay && al.onGround) { al.vy = -610; al.onGround = false; }
-          al.vy += 1720 * dt;
-          al.y += al.vy * dt;
-          if (al.y >= groundY - al.h) { al.y = groundY - al.h; al.vy = 0; al.onGround = true; }
-          al.shootTimer -= dt;
-          if (game.boss && !game.boss.dying && al.shootTimer <= 0) {
-            al.shootTimer = 0.55;
-            al.fanSwing = 1;
-            game.bullets.push({
-              x: al.x + al.w + 4,
-              y: al.y + al.h * 0.45,
-              vx: 760,
-              vy: (game.boss.y - al.y) * 0.9,
-              r: 8,
-              dmg: 6 + shopData.level * 0.6,
-              rot: 0
-            });
+      // Co-op Companions (tối đa 3 đồng đội P2/P3/P4 qua Socket.IO, hoặc AI Lượm #2)
+      if (game.coopAllies && game.coopAllies.length) {
+        for (let idx = 0; idx < game.coopAllies.length; idx++) {
+          const al = game.coopAllies[idx];
+          // Xếp vị trí so le phía sau P1 để cả 4 người đều nhìn rõ nhau
+          al.x = Math.max(18, Math.min(110, cw * 0.12) - idx * 34);
+          al.runPhase += dt * 13;
+          if (al.fanSwing > 0) al.fanSwing = Math.max(0, al.fanSwing - dt * 5);
+          if (al.isOnline) {
+            al.y += (al.targetY - al.y) * Math.min(1, dt * 14);
+          } else {
+            const nearHay = game.obstacles.find(o => o.x > al.x + 15 && o.x < al.x + 95);
+            if (nearHay && al.onGround) { al.vy = -610; al.onGround = false; }
+            al.vy += 1720 * dt;
+            al.y += al.vy * dt;
+            if (al.y >= groundY - al.h) { al.y = groundY - al.h; al.vy = 0; al.onGround = true; }
+            al.shootTimer -= dt;
+            if (game.boss && !game.boss.dying && al.shootTimer <= 0) {
+              al.shootTimer = 0.55;
+              al.fanSwing = 1;
+              game.bullets.push({
+                x: al.x + al.w + 4,
+                y: al.y + al.h * 0.45,
+                vx: 760,
+                vy: (game.boss.y - al.y) * 0.9,
+                r: 8,
+                dmg: 6 + shopData.level * 0.6,
+                rot: 0
+              });
+            }
           }
         }
         if (typeof emitCoopState === 'function') emitCoopState(dt);
@@ -1917,9 +1989,9 @@
           xpTxt.textContent = 'MAX';
         } else {
           const need = xpNeededFor(shopData.level);
-          lvEl.textContent = `Lv.${shopData.level}`;
+          lvEl.textContent = shopData.bossGatePending ? `Lv.${shopData.level}🔒` : `Lv.${shopData.level}`;
           xpBar.style.width = `${Math.min(100, (shopData.xp / need) * 100)}%`;
-          xpTxt.textContent = `${shopData.xp}/${need}`;
+          xpTxt.textContent = shopData.bossGatePending ? 'HẠ BOSS!' : `${shopData.xp}/${need}`;
         }
       }
       let bHtml = '';
@@ -2715,26 +2787,33 @@
         ctx.restore();
       }
 
-      // Co-op Ally (#2 Lượm)
-      if (game.coopAlly) {
-        const al = game.coopAlly;
-        ctx.save();
-        ctx.translate(al.x + al.w / 2, al.y + al.h / 2);
-        ctx.fillStyle = '#0d9488';
-        ctx.beginPath(); ctx.roundRect(-11, -6, 22, 18, 6); ctx.fill();
-        ctx.fillStyle = '#f1c27d';
-        ctx.beginPath(); ctx.arc(1, -14, 11, 0, Math.PI * 2); ctx.fill();
-        // Teal cap
-        ctx.fillStyle = '#0f766e';
-        ctx.beginPath(); ctx.roundRect(-10, -25, 22, 9, 4); ctx.fill();
-        ctx.fillStyle = '#fde047';
-        ctx.beginPath(); ctx.arc(5, -20, 2.5, 0, Math.PI * 2); ctx.fill();
-        // Name tag
-        ctx.font = 'bold 9px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#5eead4';
-        ctx.fillText(al.isOnline ? al.name : 'P2 (AI)', 0, -30);
-        ctx.restore();
+      // Co-op Allies (P2 / P3 / P4 với màu áo & mũ riêng biệt)
+      if (game.coopAllies && game.coopAllies.length) {
+        const allyPalettes = [
+          { shirt: '#0d9488', cap: '#0f766e', tag: '#5eead4' }, // P2: Teal
+          { shirt: '#2563eb', cap: '#1d4ed8', tag: '#93c5fd' }, // P3: Blue
+          { shirt: '#ea580c', cap: '#c2410c', tag: '#fdba74' }  // P4: Orange
+        ];
+        for (let idx = 0; idx < game.coopAllies.length; idx++) {
+          const al = game.coopAllies[idx];
+          const pal = allyPalettes[idx % allyPalettes.length];
+          ctx.save();
+          ctx.translate(al.x + al.w / 2, al.y + al.h / 2);
+          ctx.fillStyle = pal.shirt;
+          ctx.beginPath(); ctx.roundRect(-11, -6, 22, 18, 6); ctx.fill();
+          ctx.fillStyle = '#f1c27d';
+          ctx.beginPath(); ctx.arc(1, -14, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = pal.cap;
+          ctx.beginPath(); ctx.roundRect(-10, -25, 22, 9, 4); ctx.fill();
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(5, -20, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.font = 'bold 9px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = pal.tag;
+          ctx.globalAlpha = al.dead ? 0.35 : 1;
+          ctx.fillText((al.dead ? '👁 ' : '') + (al.isOnline ? al.name : 'P2 (AI)'), 0, -30);
+          ctx.restore();
+        }
       }
 
       // Spinning Tornado Fan Gusts
@@ -2855,7 +2934,11 @@
         { key: 'buffLv', name: 'Buff Lâu Hơn (+1.5s)', lv: shopData.buffLv, max: 10, cost: 20 + shopData.buffLv * 18, icon: '✨' },
         { key: 'magBaseLv', name: 'Hút Sao Cơ Bản', lv: shopData.magBaseLv, max: 8, cost: 18 + shopData.magBaseLv * 16, icon: '🧲' },
         { key: 'starMultLv', name: 'Nhân Sao Ví (+1★)', lv: shopData.starMultLv, max: 6, cost: 35 + shopData.starMultLv * 35, icon: '🌟' },
-        { key: 'novaRateLv', name: 'Nạp Siêu Tia Nhanh', lv: shopData.novaRateLv, max: 8, cost: 22 + shopData.novaRateLv * 18, icon: '💫' }
+        { key: 'novaRateLv', name: 'Nạp Siêu Tia Nhanh', lv: shopData.novaRateLv, max: 8, cost: 22 + shopData.novaRateLv * 18, icon: '💫' },
+        { key: 'critLv', name: 'Chí Mạng Quạt (+6%)', lv: shopData.critLv || 0, max: 8, cost: 28 + (shopData.critLv || 0) * 24, icon: '💥' },
+        { key: 'tornadoDmgLv', name: 'Lốc Xoáy Mạnh (+35%)', lv: shopData.tornadoDmgLv || 0, max: 8, cost: 26 + (shopData.tornadoDmgLv || 0) * 22, icon: '🌀' },
+        { key: 'xpBoostLv', name: 'Bội Thu EXP (+15%)', lv: shopData.xpBoostLv || 0, max: 8, cost: 24 + (shopData.xpBoostLv || 0) * 22, icon: '📘' },
+        { key: 'armorLv', name: 'Áo Giáp Rơm (+8%)', lv: shopData.armorLv || 0, max: 6, cost: 32 + (shopData.armorLv || 0) * 30, icon: '🛡️' }
       ];
       elShopUpgrades.innerHTML = upgrades.map(u => {
         const maxed = u.lv >= u.max;
@@ -2871,7 +2954,43 @@
             ${maxed ? 'ĐÃ TỐI ĐA' : 'Mua ★ ' + u.cost}
           </button>
         </div>`;
-      }).join('');
+      }).join('') + (() => {
+        const revCost = 200 + (game.revivesUsed || 0) * 120;
+        const canBuyRev = shopData.bank >= revCost;
+        const isSpec = game.spectating;
+        return `<div class="col-span-2 rounded-2xl bg-emerald-950/60 border border-emerald-400/50 p-3 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-black text-emerald-300">❤️ ${isSpec ? 'HỒI SINH NGAY VÀO TRẬN' : 'THẺ HỒI SINH (CHƠI CHUNG)'}</div>
+            <div class="text-[10px] text-stone-300">Đang có: <strong class="text-amber-300">${shopData.reviveCards || 0} thẻ</strong> · Hồi 100% máu & bất tử 3s</div>
+          </div>
+          <button id="btnBuyReviveShop" type="button" ${(isSpec && (shopData.reviveCards || 0) > 0) || canBuyRev ? '' : 'disabled'}
+            class="px-3 py-2 rounded-xl text-[11px] font-black shrink-0 transition ${(isSpec && (shopData.reviveCards || 0) > 0) || canBuyRev ? 'bg-emerald-400 text-stone-950 hover:brightness-110' : 'bg-stone-800 text-stone-500 cursor-not-allowed'}">
+            ${isSpec && (shopData.reviveCards || 0) > 0 ? 'DÙNG THẺ' : 'Mua ★ ' + revCost}
+          </button>
+        </div>`;
+      })();
+
+      const revBtn = document.getElementById('btnBuyReviveShop');
+      if (revBtn) {
+        revBtn.addEventListener('click', () => {
+          const revCost = 200 + (game.revivesUsed || 0) * 120;
+          if (game.spectating && (shopData.reviveCards || 0) > 0) {
+            shopData.reviveCards--;
+            revivePlayerNow();
+          } else if (shopData.bank >= revCost) {
+            shopData.bank -= revCost;
+            if (game.spectating) {
+              revivePlayerNow();
+            } else {
+              shopData.reviveCards = (shopData.reviveCards || 0) + 1;
+              sfxWin();
+            }
+          }
+          saveShop();
+          renderShop();
+          updateHUD();
+        });
+      }
 
       elShopUpgrades.querySelectorAll('.upg-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3029,50 +3148,90 @@
         }
       });
 
+      function makeAiAlly() {
+        return {
+          id: '__ai__', slot: 2,
+          x: Math.min(96, cw * 0.1), y: groundY - 46, vy: 0, w: 34, h: 46,
+          runPhase: 1.5, shootTimer: 0.4, onGround: true, fanSwing: 0,
+          isOnline: false, name: 'P2', targetY: groundY - 46, score: 0
+        };
+      }
+
+      function syncAlliesFromRoom(players) {
+        if (!game.coopEnabled) return;
+        const partners = (Array.isArray(players) ? players : []).filter(p => p.id !== coopSocket.id).slice(0, 3);
+        if (!partners.length) {
+          game.coopAllies = [makeAiAlly()];
+          return;
+        }
+        const existing = new Map((game.coopAllies || []).filter(a => a.isOnline).map(a => [a.id, a]));
+        game.coopAllies = partners.map((p, idx) => {
+          const prev = existing.get(p.id);
+          if (prev) {
+            prev.name = p.name || `P${idx + 2}`;
+            prev.slot = p.slot || idx + 2;
+            return prev;
+          }
+          return {
+            id: p.id, slot: p.slot || idx + 2,
+            x: Math.max(18, 96 - idx * 34), y: groundY - 46, vy: 0, w: 34, h: 46,
+            runPhase: idx * 1.1, shootTimer: 0.4, onGround: true, fanSwing: 0,
+            isOnline: true, name: p.name || `P${idx + 2}`, targetY: groundY - 46, score: 0
+          };
+        });
+      }
+
       coopSocket.on('disconnect', () => {
         setCoopBadge('⚠️ Mất kết nối server — dùng AI tạm', 'warn');
-        if (game.coopAlly) {
-          game.coopAlly.isOnline = false;
-          game.coopAlly.name = 'P2';
-        }
+        if (game.coopEnabled) game.coopAllies = [makeAiAlly()];
       });
 
       coopSocket.on('room_state', (data = {}) => {
         const players = Array.isArray(data.players) ? data.players : [];
-        const partner = players.find(p => p.id !== coopSocket.id);
-        if (partner) {
-          if (game.coopAlly) {
-            game.coopAlly.isOnline = true;
-            game.coopAlly.name = partner.name || 'P2';
-          }
-          setCoopBadge(`🟢 Đã ghép đôi: ${partner.name || 'Bạn chơi'}`, 'ok');
-          if (game.mode === 'playing') showBanner(`ĐÃ GHÉP ĐÔI: ${partner.name || 'P2'}`, 2.0);
+        const maxP = data.maxPlayers || 4;
+        const partners = players.filter(p => p.id !== coopSocket.id);
+        syncAlliesFromRoom(players);
+        if (partners.length) {
+          const names = partners.map(p => p.name || 'P?').join(', ');
+          setCoopBadge(`🟢 Phòng ${data.room || game.coopRoom} • ${players.length}/${maxP}: ${names}`, 'ok');
+          if (game.mode === 'playing') showBanner(`PHÒNG ${players.length}/${maxP}: ${names}`, 2.0);
         } else {
-          if (game.coopAlly) {
-            game.coopAlly.isOnline = false;
-            game.coopAlly.name = 'P2';
-          }
-          setCoopBadge(`🟢 Phòng ${data.room || game.coopRoom} • Đang chờ người thứ 2...`, 'ok');
+          setCoopBadge(`🟢 Phòng ${data.room || game.coopRoom} • 1/${maxP} (Chờ bạn vào...)`, 'ok');
         }
       });
 
       coopSocket.on('room_full', (data = {}) => {
-        setCoopBadge('⚠️ Phòng đã đủ 2 người chơi!', 'warn');
-        showBanner(data.message || 'PHÒNG ĐÃ ĐỦ 2 NGƯỜI!', 2.2);
+        setCoopBadge('⚠️ Phòng đã đủ 4 người chơi!', 'warn');
+        showBanner(data.message || 'PHÒNG ĐÃ ĐỦ 4 NGƯỜI!', 2.2);
       });
 
       coopSocket.on('partner_state', (st = {}) => {
-        if (!game.coopAlly) return;
-        game.coopAlly.isOnline = true;
-        game.coopAlly.name = st.name || 'P2';
-        game.coopAlly.targetY = Math.max(40, Math.min(groundY - game.coopAlly.h, groundY - game.coopAlly.h - (Number(st.y) || 0)));
-        game.coopAlly.fanSwing = Number(st.fanSwing) || game.coopAlly.fanSwing;
-        game.coopAlly.score = Number(st.score) || 0;
+        if (!game.coopAllies || !st.id) return;
+        let al = game.coopAllies.find(a => a.id === st.id);
+        if (!al) {
+          // Remove AI placeholder if a real player starts streaming
+          game.coopAllies = game.coopAllies.filter(a => a.isOnline);
+          if (game.coopAllies.length >= 3) return;
+          al = {
+            id: st.id, slot: st.slot || game.coopAllies.length + 2,
+            x: 70, y: groundY - 46, vy: 0, w: 34, h: 46,
+            runPhase: 1.0, shootTimer: 0.4, onGround: true, fanSwing: 0,
+            isOnline: true, name: st.name || 'P2', targetY: groundY - 46, score: 0
+          };
+          game.coopAllies.push(al);
+        }
+        al.isOnline = true;
+        al.name = st.name || al.name;
+        al.targetY = Math.max(40, Math.min(groundY - al.h, groundY - al.h - (Number(st.y) || 0)));
+        al.fanSwing = Number(st.fanSwing) || al.fanSwing;
+        al.score = Number(st.score) || 0;
+        al.dead = Boolean(st.dead);
       });
 
       coopSocket.on('partner_action', (act = {}) => {
-        if (!game.coopAlly || game.mode !== 'playing') return;
-        const al = game.coopAlly;
+        if (!game.coopAllies || game.mode !== 'playing' || !act.id) return;
+        const al = game.coopAllies.find(a => a.id === act.id);
+        if (!al) return;
         if (act.type === 'shoot') {
           al.fanSwing = 1;
           game.bullets.push({
@@ -3104,12 +3263,10 @@
       });
 
       coopSocket.on('partner_left', (data = {}) => {
-        if (game.coopAlly) {
-          game.coopAlly.isOnline = false;
-          game.coopAlly.name = 'P2';
-        }
-        setCoopBadge('🟡 Đồng đội đã rời — AI hỗ trợ!', 'warn');
-        if (game.mode === 'playing') showBanner(`${data.name || 'P2'} ĐÃ RỜI • AI HỖ TRỢ`, 2.0);
+        if (!game.coopAllies) return;
+        game.coopAllies = game.coopAllies.filter(a => a.id !== data.id);
+        if (!game.coopAllies.length && game.coopEnabled) game.coopAllies = [makeAiAlly()];
+        if (game.mode === 'playing') showBanner(`${data.name || 'Đồng đội'} đã rời phòng`, 2.0);
       });
 
       coopSocket.on('scores_updated', (top = []) => {
@@ -3135,7 +3292,8 @@
         lv: shopData.level,
         hp: player.hp,
         maxHp: player.maxHp,
-        fanSwing: player.fanSwing
+        fanSwing: player.fanSwing,
+        dead: Boolean(game.spectating)
       });
     }
 
@@ -3214,6 +3372,43 @@
       }
     }
 
+
+    function revivePlayerNow() {
+      game.spectating = false;
+      game.revivesUsed = (game.revivesUsed || 0) + 1;
+      player.hp = player.maxHp;
+      player.invuln = 3.0;
+      const spBar = document.getElementById('spectateBar');
+      if (spBar) spBar.classList.add('hidden');
+      elShopOverlay.classList.add('hidden');
+      game.mode = 'playing';
+      sfxWin();
+      spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#5eead4', 28, 260);
+      showBanner('❤️ ĐÃ HỒI SINH! BẤT TỬ 3 GIÂY!', 2.2);
+      if (typeof emitCoopAction === 'function') emitCoopAction('revive');
+    }
+
+    const _btnSpecRev = document.getElementById('btnSpectateRevive');
+    if (_btnSpecRev) _btnSpecRev.addEventListener('click', () => {
+      if ((shopData.reviveCards || 0) > 0) {
+        shopData.reviveCards--;
+        saveShop();
+        revivePlayerNow();
+        updateHUD();
+      } else {
+        shopPrevMode = 'playing';
+        renderShop();
+        elShopOverlay.classList.remove('hidden');
+      }
+    });
+    const _btnSpecExit = document.getElementById('btnSpectateExit');
+    if (_btnSpecExit) _btnSpecExit.addEventListener('click', () => {
+      game.spectating = false;
+      const spBar = document.getElementById('spectateBar');
+      if (spBar) spBar.classList.add('hidden');
+      endGame(false);
+    });
+
     function openBoard() {
       renderBoard();
       ensureSocketLoaded();
@@ -3258,7 +3453,7 @@
       if (coopSocket && coopSocket.connected) {
         coopSocket.emit('join_room', { room: game.coopRoom, name: playerName });
       }
-      showBanner(`CHƠI CHUNG 2P • PHÒNG ${game.coopRoom}`, 2.2);
+      showBanner(`CHƠI CHUNG 4P • PHÒNG ${game.coopRoom}`, 2.2);
     });
 
     document.getElementById('btnTornado').addEventListener('pointerdown', e => { e.preventDefault(); doTornado(); });
