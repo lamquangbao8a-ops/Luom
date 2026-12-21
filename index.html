@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Chú Bé Lượm 2D — Cánh Đồng Lúa Mì</title>
   <meta name="theme-color" content="#d97706">
   <meta name="mobile-web-app-capable" content="yes">
@@ -21,14 +21,48 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      max-width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
       overflow: hidden;
+      position: fixed;
+      inset: 0;
       background: #1a1207;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       color: #f8fafc;
       touch-action: none;
+      overscroll-behavior: none;
     }
-    canvas { display: block; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; max-width: 100vw; max-height: 100dvh; }
+    #hudTop {
+      padding-top: max(6px, env(safe-area-inset-top));
+      padding-left: max(6px, env(safe-area-inset-left));
+      padding-right: max(6px, env(safe-area-inset-right));
+      max-width: 100vw;
+      overflow: hidden;
+    }
+    #controlsBar {
+      bottom: max(8px, env(safe-area-inset-bottom));
+      left: max(6px, env(safe-area-inset-left));
+      right: max(6px, env(safe-area-inset-right));
+      max-width: 100vw;
+      overflow: hidden;
+    }
+    .skill-dock {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: flex-end;
+      gap: 5px;
+      max-width: 68vw;
+    }
+    @media (min-width: 640px) {
+      .skill-dock {
+        flex-wrap: nowrap;
+        gap: 10px;
+        max-width: none;
+      }
+    }
 
     .ctrl-btn {
       position: relative;
@@ -36,14 +70,15 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      border-radius: 20px;
-      border: 2px solid rgba(255,255,255,0.38);
-      box-shadow: 0 8px 22px rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.35), inset 0 -4px 8px rgba(0,0,0,0.25);
-      backdrop-filter: blur(10px);
+      border-radius: 9999px;
+      border: 2px solid rgba(254, 215, 130, 0.72);
+      box-shadow: 0 5px 14px rgba(0,0,0,0.42), inset 0 2px 0 rgba(255,255,255,0.32), inset 0 -4px 8px rgba(0,0,0,0.32);
+      backdrop-filter: blur(8px);
       font-weight: 800;
       transition: transform 0.08s ease, filter 0.1s ease, box-shadow 0.15s ease;
       cursor: pointer;
       overflow: hidden;
+      flex-shrink: 0;
     }
     .buff-pill {
       position: relative;
@@ -71,6 +106,13 @@
       opacity: 0.58;
       filter: grayscale(0.35);
     }
+    .chg-badge {
+      position: absolute; top: 2px; right: 2px; z-index: 20;
+      min-width: 16px; height: 14px; padding: 0 3px;
+      border-radius: 999px; background: #1c1917; border: 1px solid #fde047;
+      color: #fde047; font-size: 8px; font-weight: 900; line-height: 12px; text-align: center;
+      pointer-events: none;
+    }
     .cd-overlay {
       position: absolute;
       bottom: 0;
@@ -89,45 +131,46 @@
     }
   </style>
 </head>
-<body class="relative w-full h-full overflow-hidden">
+<body class="relative w-full max-w-[100vw] h-[100dvh] overflow-hidden">
 
   <!-- Game Canvas -->
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Top HUD (Responsive, zero overflow on portrait phones even with 25 hearts!) -->
-  <div id="hudTop" class="pointer-events-none absolute top-0 left-0 right-0 p-2 sm:p-3.5 flex flex-col gap-1.5 z-20">
-    <!-- Row 1: Compact HP/Score pill + Action Icons always visible -->
-    <div class="flex items-center justify-between gap-2 w-full">
-      <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-stone-950/70 border border-amber-200/25 backdrop-blur-md min-w-0">
-        <div id="hudHearts" class="flex items-center gap-1 shrink-0 text-xs sm:text-sm font-black"></div>
-        <span class="text-stone-600 shrink-0">|</span>
-        <span class="text-xs sm:text-sm font-extrabold text-amber-300 truncate" id="hudScore">0</span>
-        <span id="hudCombo" class="hidden text-[9px] font-black px-1 py-0.5 rounded bg-orange-500 text-white shrink-0">x2</span>
+  <!-- Top HUD (Folk-art VS bar, strictly zero overflow on 360px portrait phones) -->
+  <div id="hudTop" class="pointer-events-none absolute top-0 left-0 right-0 flex flex-col gap-1 z-20 w-full max-w-[100vw]">
+    <!-- Row 1: Compact HP/Score pill + Action Icons always inside viewport -->
+    <div class="flex items-center justify-between gap-1 w-full min-w-0">
+      <div class="flex items-center gap-1 px-2 py-1 rounded-full bg-stone-950/80 border border-amber-300/45 backdrop-blur-md min-w-0 flex-1 max-w-[54%] overflow-hidden shadow">
+        <div id="hudHearts" class="flex items-center gap-0.5 shrink-0 text-[11px] sm:text-sm font-black"></div>
+        <span class="text-amber-700/70 shrink-0">|</span>
+        <span class="text-[11px] sm:text-sm font-extrabold text-amber-300 truncate" id="hudScore">0</span>
+        <span id="hudCombo" class="hidden text-[9px] font-black px-1 py-0.5 rounded-full bg-orange-600 text-white shrink-0">x2</span>
       </div>
 
-      <!-- Right: Shop, Sound & Pause -->
+      <!-- Right: Compact icon dock -->
       <div class="pointer-events-auto flex items-center gap-1 shrink-0">
-        <button id="btnBoardHud" type="button" title="Bảng xếp hạng" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-yellow-400/90 border border-yellow-100/70 backdrop-blur-md flex items-center justify-center text-stone-950 font-black text-xs hover:brightness-110 active:scale-95 transition">
+        <button id="btnCamCtrl" type="button" class="px-1.5 sm:px-2 h-7 sm:h-8 rounded-full bg-stone-900/80 border border-amber-300/50 text-[10px] font-black text-amber-200 hover:bg-stone-800 transition shrink-0 flex items-center gap-0.5" title="Điều khiển bằng Camera tay">🖐️<span class="hidden sm:inline"> CAM</span></button>
+        <button id="btnBoardHud" type="button" title="Bảng xếp hạng" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-yellow-400/95 border border-yellow-100/80 backdrop-blur-md flex items-center justify-center text-stone-950 font-black text-xs hover:brightness-110 active:scale-95 transition shrink-0">
           🏆
         </button>
-        <button id="btnShopHud" type="button" title="Cửa hàng" class="px-2 h-8 sm:h-9 rounded-xl bg-amber-500/90 border border-yellow-200/60 backdrop-blur-md flex items-center gap-1 text-stone-950 font-black text-xs hover:brightness-110 active:scale-95 transition">
+        <button id="btnShopHud" type="button" title="Cửa hàng" class="px-1.5 sm:px-2 h-7 sm:h-8 rounded-full bg-amber-500/95 border border-yellow-200/70 backdrop-blur-md flex items-center gap-0.5 text-stone-950 font-black text-[11px] hover:brightness-110 active:scale-95 transition shrink-0">
           <span>🛒</span>
           <span id="hudBankStars">0</span>
         </button>
-        <button id="btnMute" type="button" title="Âm thanh" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-stone-950/70 border border-amber-200/25 backdrop-blur-md flex items-center justify-center text-amber-100 hover:text-white active:scale-95 transition">
-          <svg id="iconAudioOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <button id="btnMute" type="button" title="Âm thanh" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-stone-950/80 border border-amber-200/35 backdrop-blur-md flex items-center justify-center text-amber-100 hover:text-white active:scale-95 transition shrink-0">
+          <svg id="iconAudioOn" class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
           </svg>
-          <svg id="iconAudioOff" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <svg id="iconAudioOff" class="w-3.5 h-3.5 sm:w-4 sm:h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
             <line x1="23" y1="9" x2="17" y2="15"/>
             <line x1="17" y1="9" x2="23" y2="15"/>
           </svg>
         </button>
-        <button id="btnPause" type="button" title="Tạm dừng" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-stone-950/70 border border-amber-200/25 backdrop-blur-md flex items-center justify-center text-amber-100 hover:text-white active:scale-95 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+        <button id="btnPause" type="button" title="Tạm dừng" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-stone-950/80 border border-amber-200/35 backdrop-blur-md flex items-center justify-center text-amber-100 hover:text-white active:scale-95 transition shrink-0">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="currentColor">
             <rect x="6" y="5" width="4" height="14" rx="1"/>
             <rect x="14" y="5" width="4" height="14" rx="1"/>
           </svg>
@@ -162,7 +205,7 @@
           </div>
         </div>
 
-        <div id="bossBarWrap" class="hidden w-full px-2.5 py-1 rounded-lg bg-red-950/85 border border-amber-300/75 backdrop-blur-md shadow-lg shadow-red-950/60">
+        <div id="bossBarWrap" class="hidden w-full px-2.5 py-1 rounded-full bg-gradient-to-r from-red-950/95 via-stone-950/90 to-red-950/95 border-2 border-amber-400/85 backdrop-blur-md shadow-lg shadow-red-950/70">
           <div class="flex justify-between text-[10px] sm:text-[11px] font-black text-amber-100 mb-0.5">
             <span id="bossName" class="truncate mr-2">BOSS</span>
             <span id="bossHpText" class="shrink-0">100/100</span>
@@ -183,73 +226,99 @@
     <div id="bannerText" class="text-base sm:text-xl font-black tracking-wider text-amber-300 uppercase">CẢNH BÁO BOSS!</div>
   </div>
 
-  <!-- Bottom Action Buttons (Jump, Shoot, & 3 Skills) -->
-  <div id="controlsBar" class="hidden absolute bottom-2.5 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 z-20 flex items-end justify-between gap-1.5 pointer-events-none">
+  <!-- Bottom Action Buttons (Circular folk-art dock, strictly zero overflow on mobile) -->
+  <div id="controlsBar" class="hidden absolute z-20 flex items-end justify-between gap-2 pointer-events-none">
     <!-- Left Side: Jump Button -->
     <div class="pointer-events-auto flex items-center shrink-0">
-      <button id="btnJump" type="button" class="ctrl-btn w-16 h-16 sm:w-20 sm:h-20 bg-emerald-600/85 text-white shadow-xl shadow-emerald-950/60">
-        <svg class="w-6 h-6 sm:w-7 sm:h-7 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <button id="btnJump" type="button" class="ctrl-btn w-[72px] h-[72px] sm:w-24 sm:h-24 bg-gradient-to-b from-emerald-600/95 to-emerald-900/95 text-amber-50 shadow-xl shadow-emerald-950/80" style="border:3px solid #fcd34d;">
+        <svg class="w-7 h-7 sm:w-9 sm:h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 19V5"/>
           <path d="M5 12l7-7 7 7"/>
         </svg>
-        <span class="text-[11px] sm:text-xs leading-none">NHẢY</span>
-        <span class="hidden sm:block text-[9px] text-emerald-100/85 mt-0.5">Space / ↑</span>
+        <span class="text-[11px] sm:text-sm font-black leading-none mt-0.5">NHẢY</span>
+        <span class="hidden sm:block text-[8px] text-emerald-100/85 mt-0.5">Space / ↑</span>
       </button>
     </div>
 
-    <!-- Right Side: 3 Skills + Shoot -->
-    <div class="pointer-events-auto flex items-end gap-1.5 sm:gap-2.5 shrink-0">
+    <!-- Right Side: Circular Skill Dock (wraps cleanly to 2 compact rows on narrow phones) -->
+    <div class="pointer-events-auto skill-dock">
       <!-- Skill 1: Dash -->
-      <button id="btnDash" type="button" class="ctrl-btn w-12 h-12 sm:w-16 sm:h-16 bg-sky-600/85 text-white shadow-lg">
+      <button id="btnDash" type="button" class="ctrl-btn w-10 h-10 sm:w-14 sm:h-14 bg-sky-700/90 text-white shadow-lg">
+        <span id="chgDash" class="chg-badge">x3</span>
         <div id="cdDash" class="cd-overlay" style="height:0%"></div>
         <svg class="w-4 h-4 sm:w-5 sm:h-5 z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
           <path d="M13 5l7 7-7 7"/>
           <path d="M5 5l7 7-7 7"/>
         </svg>
-        <span class="text-[9px] sm:text-[10px] z-10">LƯỚT</span>
-        <span class="hidden sm:block text-[8px] text-sky-100/85 z-10">K / Shift</span>
+        <span class="text-[8px] sm:text-[9px] z-10 leading-none">LƯỚT</span>
+        <span class="hidden sm:block text-[7px] text-sky-100/85 z-10">K / Shift</span>
       </button>
 
       <!-- Skill 4: Tornado Fan Gust -->
-      <button id="btnTornado" type="button" class="ctrl-btn w-11 h-11 sm:w-14 sm:h-14 bg-teal-600/85 text-white shadow-lg">
+      <button id="btnTornado" type="button" class="ctrl-btn w-10 h-10 sm:w-14 sm:h-14 bg-teal-700/90 text-white shadow-lg">
+        <span id="chgTornado" class="chg-badge">x2</span>
         <div id="cdTornado" class="cd-overlay" style="height:0%"></div>
         <span class="text-sm sm:text-base z-10 leading-none">🌀</span>
-        <span class="text-[8px] sm:text-[9px] z-10">LỐC</span>
+        <span class="text-[8px] sm:text-[9px] z-10 leading-none">LỐC</span>
         <span class="hidden sm:block text-[7px] text-teal-100/85 z-10">I / V</span>
       </button>
 
+      <!-- Skill 5: Thổ Độn (Earth Spike Wave) -->
+      <button id="btnEarth" type="button" class="ctrl-btn w-10 h-10 sm:w-14 sm:h-14 bg-amber-800/95 text-amber-100 shadow-lg">
+        <span id="chgEarth" class="chg-badge">x2</span>
+        <div id="cdEarth" class="cd-overlay" style="height:0%"></div>
+        <span class="text-sm sm:text-base z-10 leading-none">🪨</span>
+        <span class="text-[8px] sm:text-[9px] z-10 font-black leading-none">THỔ</span>
+        <span class="hidden sm:block text-[7px] text-amber-200/85 z-10">O / B</span>
+      </button>
+
       <!-- Skill 2: Shield -->
-      <button id="btnShield" type="button" class="ctrl-btn w-12 h-12 sm:w-16 sm:h-16 bg-violet-600/85 text-white shadow-lg">
+      <button id="btnWheat" type="button" class="ctrl-btn w-10 h-10 sm:w-14 sm:h-14 bg-amber-600/95 text-amber-50 shadow-lg">
+        <span id="chgWheat" class="chg-badge">x3</span>
+        <div id="cdWheat" class="cd-overlay" style="height:0%"></div>
+        <span class="text-sm sm:text-base z-10 leading-none">🌾</span>
+        <span class="text-[7px] sm:text-[8px] z-10 font-black leading-none">QUẠT LÚA</span>
+      </button>
+
+      <button id="btnBamboo" type="button" class="ctrl-btn w-10 h-10 sm:w-14 sm:h-14 bg-lime-700/95 text-lime-50 shadow-lg">
+        <span id="chgBamboo" class="chg-badge">x2</span>
+        <div id="cdBamboo" class="cd-overlay" style="height:0%"></div>
+        <span class="text-sm sm:text-base z-10 leading-none">🎋</span>
+        <span class="text-[7px] sm:text-[8px] z-10 font-black leading-none">PHI TRE</span>
+      </button>
+
+      <button id="btnShield" type="button" class="ctrl-btn w-10 h-10 sm:w-14 sm:h-14 bg-violet-700/90 text-white shadow-lg">
+        <span id="chgShield" class="chg-badge">x2</span>
         <div id="cdShield" class="cd-overlay" style="height:0%"></div>
         <svg class="w-4 h-4 sm:w-5 sm:h-5 z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
           <path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/>
         </svg>
-        <span class="text-[9px] sm:text-[10px] z-10">KHIÊN</span>
-        <span class="hidden sm:block text-[8px] text-violet-100/85 z-10">L / X</span>
+        <span class="text-[8px] sm:text-[9px] z-10 leading-none">KHIÊN</span>
+        <span class="hidden sm:block text-[7px] text-violet-100/85 z-10">L / X</span>
       </button>
 
       <!-- Skill 3: Nova Burst -->
-      <button id="btnNova" type="button" class="ctrl-btn w-13 h-13 sm:w-16 sm:h-16 bg-amber-500/90 text-stone-950 shadow-lg" style="min-width:52px;min-height:52px;">
+      <button id="btnNova" type="button" class="ctrl-btn w-12 h-12 sm:w-15 sm:h-15 bg-amber-500/95 text-stone-950 shadow-lg">
         <div id="cdNova" class="cd-overlay" style="height:100%"></div>
         <svg class="w-4 h-4 sm:w-5 sm:h-5 z-10" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
         </svg>
-        <span class="text-[8px] sm:text-[10px] z-10 leading-none">SIÊU TIA</span>
-        <span id="novaPct" class="text-[8px] font-black z-10">0%</span>
+        <span class="text-[7px] sm:text-[9px] z-10 leading-none font-black">SIÊU TIA</span>
+        <span id="novaPct" class="text-[8px] font-black z-10 leading-none">0%</span>
       </button>
 
       <!-- Shoot Button -->
-      <button id="btnShoot" type="button" class="ctrl-btn w-16 h-16 sm:w-20 sm:h-20 bg-rose-600/85 text-white shadow-xl shadow-rose-950/60">
-        <svg class="w-6 h-6 sm:w-7 sm:h-7 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <button id="btnShoot" type="button" class="ctrl-btn w-[72px] h-[72px] sm:w-24 sm:h-24 bg-gradient-to-b from-red-600/95 to-red-950/95 text-amber-50 shadow-xl shadow-red-950/85" style="min-width:72px;min-height:72px;border:3px solid #fde047;">
+        <svg class="w-7 h-7 sm:w-9 sm:h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
           <circle cx="12" cy="12" r="7"/>
-          <circle cx="12" cy="12" r="2" fill="currentColor"/>
+          <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
           <line x1="12" y1="2" x2="12" y2="6"/>
           <line x1="12" y1="18" x2="12" y2="22"/>
           <line x1="2" y1="12" x2="6" y2="12"/>
           <line x1="18" y1="12" x2="22" y2="12"/>
         </svg>
-        <span class="text-[11px] sm:text-xs leading-none">BẮN</span>
-        <span class="hidden sm:block text-[9px] text-rose-100/85 mt-0.5">J / Z</span>
+        <span class="text-[11px] sm:text-sm font-black leading-none mt-0.5">BẮN</span>
+        <span class="hidden sm:block text-[8px] text-rose-100/85 mt-0.5">J / Z</span>
       </button>
     </div>
   </div>
@@ -278,6 +347,10 @@
         <input id="inputPlayerName" type="text" maxlength="16" placeholder="Nhập tên của bạn (VD: Lượm Pro)"
           class="flex-1 px-3 py-2 rounded-xl bg-stone-950/80 border border-amber-300/35 text-xs font-bold text-amber-100 placeholder-stone-500 focus:outline-none focus:border-amber-400">
       </div>
+
+      <button id="btnContinueSaved" type="button" class="hidden mt-3 w-full py-2.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-stone-950 font-black text-xs sm:text-sm tracking-wide shadow-lg hover:brightness-110 active:scale-95 transition cursor-pointer">
+        ▶️ TIẾP TỤC CHỖ CŨ
+      </button>
 
       <div class="mt-3 flex gap-2">
         <button id="btnStart" type="button" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-500 text-stone-950 font-black text-sm sm:text-base tracking-wide uppercase shadow-xl shadow-orange-950/60 hover:brightness-110 active:scale-95 transition cursor-pointer">
@@ -309,6 +382,9 @@
       </button>
       <button id="btnRestartPause" type="button" class="mt-2.5 w-full py-2.5 rounded-xl bg-stone-800 text-amber-100 font-bold hover:bg-stone-700 active:scale-95 transition">
         Chơi lại từ đầu
+      </button>
+      <button id="btnHomePause" type="button" class="mt-2.5 w-full py-2.5 rounded-xl bg-amber-600/90 border border-amber-300/60 text-stone-950 font-extrabold hover:brightness-110 active:scale-95 transition">
+        🏠 Về màn hình chính (Lưu mốc)
       </button>
     </div>
   </div>
@@ -373,6 +449,29 @@
     </div>
   </div>
 
+
+  <!-- Hand-Motion Camera Preview (optional) -->
+  <div id="camPip" class="hidden fixed top-16 left-2 z-30 w-32 sm:w-40 rounded-xl overflow-hidden border-2 border-amber-400/75 bg-stone-950/90 shadow-2xl">
+    <div class="relative">
+      <video id="camVideo" autoplay playsinline muted class="w-full h-20 sm:h-24 object-cover scale-x-[-1]"></video>
+      <div class="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3 text-[7px] font-black text-amber-100/80 text-center">
+        <div class="flex items-start justify-start p-0.5 border-r border-b border-white/15">🌀</div>
+        <div class="flex items-start justify-center p-0.5 border-r border-b border-white/15">⬆️</div>
+        <div class="flex items-start justify-end p-0.5 border-b border-white/15">💨</div>
+        <div class="flex items-center justify-start p-0.5 border-r border-b border-white/15">🌀</div>
+        <div class="flex items-center justify-center p-0.5 border-r border-b border-white/15">⚡</div>
+        <div class="flex items-center justify-end p-0.5 border-b border-white/15">🪭</div>
+        <div class="flex items-end justify-start p-0.5 border-r border-white/15">🛡️</div>
+        <div class="flex items-end justify-center p-0.5 border-r border-white/15">🛡️</div>
+        <div class="flex items-end justify-end p-0.5">🛡️</div>
+      </div>
+    </div>
+    <div class="flex items-center justify-between px-1.5 py-0.5 text-[9px] font-bold text-amber-200 bg-stone-950/95">
+      <span id="camStatus" class="truncate">🖐️ 7 chiêu sẵn sàng</span>
+      <button id="btnCamClose" type="button" class="text-rose-300 font-black ml-1 shrink-0">✕</button>
+    </div>
+  </div>
+
   <!-- Shop Overlay -->
   <div id="shopOverlay" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm">
     <div class="max-w-lg w-full max-h-[90vh] overflow-y-auto rounded-3xl bg-stone-900/95 border border-amber-300/40 p-5 shadow-2xl">
@@ -430,6 +529,9 @@
 
       <button id="btnPlayAgain" type="button" class="mt-5 w-full py-3.5 rounded-2xl bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-500 text-stone-950 font-black text-base uppercase hover:brightness-110 active:scale-95 transition cursor-pointer">
         CHƠI LẠI
+      </button>
+      <button id="btnHomeEnd" type="button" class="mt-2.5 w-full py-2.5 rounded-xl bg-stone-800 border border-amber-300/40 text-amber-100 font-bold hover:bg-stone-700 active:scale-95 transition cursor-pointer">
+        🏠 Về màn hình chính
       </button>
     </div>
   </div>
@@ -587,7 +689,7 @@
     const STAGES = [
       {
         name: 'Cánh Đồng Bình Minh',
-        bossName: 'BÙ NHÌN RƠM KHỔNG LỒ',
+        bossName: 'BẠCH XÀ KHỔNG LỒ',
         bossDist: 230,
         bossHp: 85,
         skyTop: '#60a5fa', skyMid: '#fde68a', skyBot: '#fed7aa',
@@ -599,7 +701,7 @@
       },
       {
         name: 'Cánh Đồng Trưa Nắng',
-        bossName: 'MÁY GẶT NỔI LOẠN',
+        bossName: 'CHIẾN XA NHỆN SẮT',
         bossDist: 510,
         bossHp: 120,
         skyTop: '#0284c7', skyMid: '#38bdf8', skyBot: '#fef3c7',
@@ -611,7 +713,7 @@
       },
       {
         name: 'Cánh Đồng Chiều Tà',
-        bossName: 'BÃO QUẠ ĐEN',
+        bossName: 'BẢN SAO LƯỢM BÓNG TỐI',
         bossDist: 830,
         bossHp: 155,
         skyTop: '#4f46e5', skyMid: '#ec4899', skyBot: '#fb923c',
@@ -623,7 +725,7 @@
       },
       {
         name: 'Cánh Đồng Hoàng Hôn Đỏ',
-        bossName: 'CỐI XAY GIÓ THÉP',
+        bossName: 'BẠCH XÀ CỔ ĐẠI',
         bossDist: 1180,
         bossHp: 195,
         skyTop: '#450a0a', skyMid: '#991b1b', skyBot: '#f59e0b',
@@ -635,7 +737,7 @@
       },
       {
         name: 'Cánh Đồng Trăng Vàng',
-        bossName: 'MẮT BÃO SẤM SÉT',
+        bossName: 'CHIẾN XA NHỆN LÔI ĐIỆN',
         bossDist: 1560,
         bossHp: 235,
         skyTop: '#020617', skyMid: '#1e1b4b', skyBot: '#312e81',
@@ -647,7 +749,7 @@
       },
       {
         name: 'Đêm Hỏa Châu Rực Rỡ',
-        bossName: 'RỒNG LỬA ĐỒNG LÚA',
+        bossName: 'BẢN SAO LƯỢM HẮC ÁM',
         bossDist: 1980,
         bossHp: 290,
         skyTop: '#0c0a09', skyMid: '#450a0a', skyBot: '#b45309',
@@ -659,7 +761,7 @@
       },
       {
         name: 'Cánh Đồng Sương Mù',
-        bossName: 'GẤU RƠM BĂNG GIÁ',
+        bossName: 'BẠCH XÀ BĂNG GIÁ',
         bossDist: 2420,
         bossHp: 340,
         skyTop: '#0f172a', skyMid: '#334155', skyBot: '#cbd5e1',
@@ -671,7 +773,7 @@
       },
       {
         name: 'Cánh Đồng Hoa Nắng',
-        bossName: 'ONG CHÚA KHỔNG LỒ',
+        bossName: 'CHIẾN XA NHỆN HOÀNG KIM',
         bossDist: 2880,
         bossHp: 390,
         skyTop: '#0ea5e9', skyMid: '#7dd3fc', skyBot: '#fef08a',
@@ -683,7 +785,7 @@
       },
       {
         name: 'Cánh Đồng Bão Tố',
-        bossName: 'THẦN GIÓ LỐC XOÁY',
+        bossName: 'BẢN SAO LƯỢM HUYẾT NGUYỆT',
         bossDist: 3360,
         bossHp: 450,
         skyTop: '#020617', skyMid: '#1e293b', skyBot: '#475569',
@@ -710,26 +812,26 @@
 
     // 20 NEW HARDER STAGES (Stages 11 -> 30)
     const EXTRA_STAGE_DEFS = [
-      ['Cánh Đồng Gió Xoáy', 'QUÁI VẬT BÙ NHÌN THÉP', '#0f172a', '#1e3a8a', '#38bdf8', '#fde047', '#1e40af', '#ca8a04', '#9a3412', '#facc15', '#172554', '#0284c7', true, '#38bdf8'],
-      ['Cánh Đồng Mưa Đỏ', 'MÁY GẶT HUYẾT LONG', '#450a0a', '#7f1d1d', '#ef4444', '#fca5a5', '#7f1d1d', '#b91c1c', '#450a0a', '#f97316', '#2a0808', '#dc2626', true, '#f87171'],
-      ['Cánh Đồng Lục Bảo', 'QUẠ ĐEN ĐẠI TƯỚNG', '#022c22', '#065f46', '#10b981', '#fef08a', '#064e3b', '#047857', '#065f46', '#a3e635', '#022c22', '#10b981', false, '#34d399'],
-      ['Cánh Đồng Hổ Phách', 'CỐI XAY BÃO LỬA', '#451a03', '#b45309', '#f59e0b', '#fef9c3', '#92400e', '#d97706', '#78350f', '#fde047', '#3b1d0a', '#d97706', false, '#fbbf24'],
-      ['Cánh Đồng Băng Tuyết', 'GẤU BĂNG VƯƠNG QUỐC', '#082f49', '#0369a1', '#bae6fd', '#f0f9ff', '#38bdf8', '#7dd3fc', '#64748b', '#e0f2fe', '#0c4a6e', '#38bdf8', false, '#7dd3fc'],
-      ['Cánh Đồng Sấm Chớp', 'LÔI THẦN ĐỒNG LÚA', '#020617', '#312e81', '#6366f1', '#fde047', '#1e1b4b', '#4338ca', '#312e81', '#facc15', '#0f172a', '#6366f1', true, '#818cf8'],
-      ['Cánh Đồng Mật Vàng', 'ONG CHÚA THIÊN HÀ', '#713f12', '#ca8a04', '#fef08a', '#fffbeb', '#a16207', '#eab308', '#854d0e', '#fde047', '#422006', '#eab308', false, '#fde047'],
-      ['Cánh Đồng Nguyệt Thực', 'ÁNH TRĂNG HẮC ÁM', '#09090b', '#3b0764', '#9333ea', '#e9d5ff', '#2e1065', '#6b21a8', '#581c87', '#d8b4fe', '#18181b', '#a855f7', true, '#c084fc'],
-      ['Cánh Đồng Dung Nham', 'RỒNG ĐẤT NUNG CHẢY', '#1c1917', '#7c2d12', '#ea580c', '#fde047', '#431407', '#9a3412', '#7c2d12', '#fb923c', '#1c1917', '#ea580c', true, '#fb923c'],
+      ['Cánh Đồng Gió Xoáy', 'BẠCH XÀ BÃO GIÓ', '#0f172a', '#1e3a8a', '#38bdf8', '#fde047', '#1e40af', '#ca8a04', '#9a3412', '#facc15', '#172554', '#0284c7', true, '#38bdf8'],
+      ['Cánh Đồng Mưa Đỏ', 'CHIẾN XA NHỆN HUYẾT LONG', '#450a0a', '#7f1d1d', '#ef4444', '#fca5a5', '#7f1d1d', '#b91c1c', '#450a0a', '#f97316', '#2a0808', '#dc2626', true, '#f87171'],
+      ['Cánh Đồng Lục Bảo', 'BẢN SAO LƯỢM LỤC BẢO', '#022c22', '#065f46', '#10b981', '#fef08a', '#064e3b', '#047857', '#065f46', '#a3e635', '#022c22', '#10b981', false, '#34d399'],
+      ['Cánh Đồng Hổ Phách', 'BẠCH XÀ HỔ PHÁCH', '#451a03', '#b45309', '#f59e0b', '#fef9c3', '#92400e', '#d97706', '#78350f', '#fde047', '#3b1d0a', '#d97706', false, '#fbbf24'],
+      ['Cánh Đồng Băng Tuyết', 'CHIẾN XA NHỆN BĂNG TUYẾT', '#082f49', '#0369a1', '#bae6fd', '#f0f9ff', '#38bdf8', '#7dd3fc', '#64748b', '#e0f2fe', '#0c4a6e', '#38bdf8', false, '#7dd3fc'],
+      ['Cánh Đồng Sấm Chớp', 'BẢN SAO LƯỢM LÔI THẦN', '#020617', '#312e81', '#6366f1', '#fde047', '#1e1b4b', '#4338ca', '#312e81', '#facc15', '#0f172a', '#6366f1', true, '#818cf8'],
+      ['Cánh Đồng Mật Vàng', 'BẠCH XÀ THIÊN HÀ', '#713f12', '#ca8a04', '#fef08a', '#fffbeb', '#a16207', '#eab308', '#854d0e', '#fde047', '#422006', '#eab308', false, '#fde047'],
+      ['Cánh Đồng Nguyệt Thực', 'CHIẾN XA NHỆN NGUYỆT THỰC', '#09090b', '#3b0764', '#9333ea', '#e9d5ff', '#2e1065', '#6b21a8', '#581c87', '#d8b4fe', '#18181b', '#a855f7', true, '#c084fc'],
+      ['Cánh Đồng Dung Nham', 'BẢN SAO LƯỢM DUNG NHAM', '#1c1917', '#7c2d12', '#ea580c', '#fde047', '#431407', '#9a3412', '#7c2d12', '#fb923c', '#1c1917', '#ea580c', true, '#fb923c'],
       ['Cánh Đồng Thiên Thanh', 'PHƯỢNG HOÀNG LAM', '#083344', '#0e7490', '#67e8f9', '#ecfeff', '#155e75', '#0891b2', '#0e7490', '#fde047', '#083344', '#06b6d4', false, '#22d3ee'],
-      ['Cánh Đồng Cực Quang', 'HỘ VỆ CỰC QUANG', '#022c22', '#1d4ed8', '#a855f7', '#fef08a', '#064e3b', '#3b82f6', '#4c1d95', '#5eead4', '#0f172a', '#14b8a6', true, '#2dd4bf'],
-      ['Cánh Đồng Sao Băng', 'VUA SAO BĂNG', '#020617', '#1e1b4b', '#f43f5e', '#fde047', '#312e81', '#be123c', '#881337', '#fbbf24', '#09090b', '#f43f5e', true, '#fb7185'],
-      ['Cánh Đồng Vạn Kiếm', 'CHIẾN THẦN BÙ NHÌN', '#1f2937', '#4b5563', '#f59e0b', '#fef3c7', '#374151', '#6b7280', '#78350f', '#fbbf24', '#111827', '#f59e0b', false, '#fbbf24'],
-      ['Cánh Đồng Huyền Tinh', 'MẮT THẦN KIM CƯƠNG', '#172554', '#1e40af', '#60a5fa', '#e0f2fe', '#1e3a8a', '#2563eb', '#1d4ed8', '#93c5fd', '#0f172a', '#3b82f6', true, '#60a5fa'],
-      ['Cánh Đồng Hắc Long', 'HẮC LONG ĐẠI ĐẾ', '#09090b', '#27272a', '#dc2626', '#fca5a5', '#18181b', '#3f3f46', '#7f1d1d', '#ef4444', '#09090b', '#dc2626', true, '#ef4444'],
-      ['Cánh Đồng Hoàng Kim', 'THẦN MẶT TRỜI RỰC RỠ', '#92400e', '#d97706', '#fef08a', '#ffffff', '#b45309', '#f59e0b', '#a16207', '#fef08a', '#78350f', '#facc15', false, '#fef08a'],
-      ['Cánh Đồng Vũ Trụ', 'CHÚA TỂ NGÂN HÀ', '#020617', '#2e1065', '#ec4899', '#fef08a', '#1e1b4b', '#6d28d9', '#831843', '#38bdf8', '#020617', '#ec4899', true, '#f472b6'],
-      ['Cánh Đồng Hỗn Mang', 'MA THẦN BÃO TÁP', '#1a0b2e', '#581c87', '#f97316', '#fde047', '#3b0764', '#9a3412', '#7c2d12', '#fbbf24', '#0f051a', '#f97316', true, '#fb923c'],
-      ['Cánh Đồng Vĩnh Hằng', 'THÁNH QUANG CỔ ĐẠI', '#0c4a6e', '#0284c7', '#fef9c3', '#ffffff', '#0369a1', '#eab308', '#ca8a04', '#fef08a', '#082f49', '#fde047', false, '#fef08a'],
-      ['ĐỈNH CAO HUYỀN THOẠI', 'ĐẠI ĐẾ LÚA VÀNG TỐI THƯỢNG', '#2e1065', '#be123c', '#facc15', '#ffffff', '#7e22ce', '#f97316', '#b45309', '#fef08a', '#1e0a3c', '#fde047', true, '#fef08a']
+      ['Cánh Đồng Cực Quang', 'BẠCH XÀ CỰC QUANG', '#022c22', '#1d4ed8', '#a855f7', '#fef08a', '#064e3b', '#3b82f6', '#4c1d95', '#5eead4', '#0f172a', '#14b8a6', true, '#2dd4bf'],
+      ['Cánh Đồng Sao Băng', 'CHIẾN XA NHỆN SAO BĂNG', '#020617', '#1e1b4b', '#f43f5e', '#fde047', '#312e81', '#be123c', '#881337', '#fbbf24', '#09090b', '#f43f5e', true, '#fb7185'],
+      ['Cánh Đồng Vạn Kiếm', 'BẢN SAO LƯỢM VẠN KIẾM', '#1f2937', '#4b5563', '#f59e0b', '#fef3c7', '#374151', '#6b7280', '#78350f', '#fbbf24', '#111827', '#f59e0b', false, '#fbbf24'],
+      ['Cánh Đồng Huyền Tinh', 'BẠCH XÀ KIM CƯƠNG', '#172554', '#1e40af', '#60a5fa', '#e0f2fe', '#1e3a8a', '#2563eb', '#1d4ed8', '#93c5fd', '#0f172a', '#3b82f6', true, '#60a5fa'],
+      ['Cánh Đồng Hắc Long', 'CHIẾN XA NHỆN HẮC LONG', '#09090b', '#27272a', '#dc2626', '#fca5a5', '#18181b', '#3f3f46', '#7f1d1d', '#ef4444', '#09090b', '#dc2626', true, '#ef4444'],
+      ['Cánh Đồng Hoàng Kim', 'BẢN SAO LƯỢM HOÀNG KIM', '#92400e', '#d97706', '#fef08a', '#ffffff', '#b45309', '#f59e0b', '#a16207', '#fef08a', '#78350f', '#facc15', false, '#fef08a'],
+      ['Cánh Đồng Vũ Trụ', 'BẠCH XÀ NGÂN HÀ', '#020617', '#2e1065', '#ec4899', '#fef08a', '#1e1b4b', '#6d28d9', '#831843', '#38bdf8', '#020617', '#ec4899', true, '#f472b6'],
+      ['Cánh Đồng Hỗn Mang', 'CHIẾN XA NHỆN HỖN MANG', '#1a0b2e', '#581c87', '#f97316', '#fde047', '#3b0764', '#9a3412', '#7c2d12', '#fbbf24', '#0f051a', '#f97316', true, '#fb923c'],
+      ['Cánh Đồng Vĩnh Hằng', 'BẢN SAO LƯỢM VĨNH HẰNG', '#0c4a6e', '#0284c7', '#fef9c3', '#ffffff', '#0369a1', '#eab308', '#ca8a04', '#fef08a', '#082f49', '#fde047', false, '#fef08a'],
+      ['ĐỈNH CAO HUYỀN THOẠI', 'PHƯỢNG HOÀNG TỐI THƯỢNG', '#2e1065', '#be123c', '#facc15', '#ffffff', '#7e22ce', '#f97316', '#b45309', '#fef08a', '#1e0a3c', '#fde047', true, '#fef08a']
     ];
     let _prevDist = 3880;
     EXTRA_STAGE_DEFS.forEach((d, idx) => {
@@ -851,6 +953,11 @@
       wheatParticles: [],
       windRings: [],
       tornadoes: [],
+      earthSpikes: [],
+      wheatWaves: [],
+      bambooTrees: [],
+      bambooSegs: [],
+      drumFlash: 0,
       runDust: [],
       coopEnabled: false,
       coopRoom: '',
@@ -1045,6 +1152,8 @@
       game.wheatParticles = [];
       game.windRings = [];
       game.tornadoes = [];
+      game.earthSpikes = []; game.wheatWaves = []; game.bambooTrees = []; game.bambooSegs = [];
+      game.drumFlash = 0;
       game.runDust = [];
       game.spectating = false;
       game.revivesUsed = 0;
@@ -1091,6 +1200,9 @@
       player.shieldCd = 0;
       player.shieldCastAnim = 0;
       player.tornadoCd = 0;
+      player.earthCd = 0; player.wheatCd = 0; player.bambooCd = 0;
+      player.charges = { dash: 3, tornado: 2, earth: 2, shield: 2, wheat: 3, bamboo: 2 };
+      player.maxCharges = { dash: 3, tornado: 2, earth: 2, shield: 2, wheat: 3, bamboo: 2 };
       player.tornadoMaxCd = Math.max(2.0, 5.2 - shopData.cdLv * 0.35);
       player.novaCharge = 40;
       player.novaCastAnim = 0;
@@ -1160,10 +1272,70 @@
       sfxShoot();
     }
 
+    function spendCharge(key, cdProp, maxCdVal) {
+      if (!player.charges) player.charges = { dash: 3, tornado: 2, earth: 2, shield: 2, wheat: 3, bamboo: 2 };
+      if (!player.maxCharges) player.maxCharges = { dash: 3, tornado: 2, earth: 2, shield: 2, wheat: 3, bamboo: 2 };
+      if ((player[cdProp] || 0) > 0) return false;
+      player.charges[key] = Math.max(0, (player.charges[key] ?? player.maxCharges[key]) - 1);
+      if (player.charges[key] <= 0) {
+        player[cdProp] = maxCdVal;
+      }
+      return true;
+    }
+
+    function heroSkillHop() {
+      if (player.onGround || player.vy > -120) {
+        player.vy = -450;
+        player.onGround = false;
+      }
+      spawnWheatBurst(player.x + player.w * 0.5, groundY - 6, 8);
+    }
+
+    function doWheatFan() {
+      if (game.mode !== 'playing' || game.spectating) return;
+      if (!spendCharge('wheat', 'wheatCd', 4.6)) return;
+      heroSkillHop();
+      addFloatText(player.x + 36, player.y - 26, '🌾 QUẠT LÚA!', '#fde047');
+      setTimeout(() => {
+        if (game.mode !== 'playing') return;
+        game.wheatWaves.push({
+          x: player.x + 28,
+          y: groundY - 12,
+          vx: 520,
+          w: 92,
+          h: 135,
+          life: 1.5,
+          hitTick: 0
+        });
+        spawnWheatBurst(player.x + 36, groundY - 8, 20);
+        sfxDash();
+      }, 190);
+    }
+
+    function doBambooStrike() {
+      if (game.mode !== 'playing' || game.spectating) return;
+      if (!spendCharge('bamboo', 'bambooCd', 5.8)) return;
+      heroSkillHop();
+      addFloatText(player.x + 42, player.y - 28, '🎋 PHI TRE!', '#86efac');
+      setTimeout(() => {
+        if (game.mode !== 'playing') return;
+        game.bambooTrees.push({
+          x: player.x + 62,
+          y: groundY,
+          h: 12,
+          maxH: Math.min(235, ch * 0.44),
+          timer: 0.42,
+          launched: false
+        });
+        spawnParticles(player.x + 62, groundY - 8, '#4ade80', 12, 180);
+        sfxDash();
+      }, 190);
+    }
+
     function doDash() {
-      if (game.mode !== 'playing' || game.spectating || player.dashCd > 0) return;
+      if (game.mode !== 'playing' || game.spectating) return;
+      if (!spendCharge('dash', 'dashCd', player.dashMaxCd)) return;
       player.dashTimer = 0.32;
-      player.dashCd = player.dashMaxCd;
       player.invuln = Math.max(player.invuln, 0.38);
       player.vy = 0;
       game.windRings.push({ x: player.x, y: player.y + player.h / 2, r: 10, maxR: 62, color: '#7dd3fc', life: 0.35, maxLife: 0.35 });
@@ -1175,9 +1347,9 @@
     }
 
     function doShield() {
-      if (game.mode !== 'playing' || game.spectating || player.shieldCd > 0) return;
+      if (game.mode !== 'playing' || game.spectating) return;
+      if (!spendCharge('shield', 'shieldCd', player.shieldMaxCd)) return;
       player.shieldTimer = 4.4;
-      player.shieldCd = player.shieldMaxCd;
       player.shieldCastAnim = 0.45;
       game.windRings.push({ x: player.x + player.w / 2, y: player.y + player.h / 2, r: 14, maxR: 82, color: '#d8b4fe', life: 0.42, maxLife: 0.42 });
       spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#e879f9', 20, 190);
@@ -1187,6 +1359,7 @@
     }
 
     function doNova() {
+      game.drumFlash = 1.0;
       if (game.mode !== 'playing' || player.novaCharge < 100) return;
       player.novaCharge = 0;
       player.novaCastAnim = 0.85;
@@ -1221,9 +1394,36 @@
     }
 
 
+
+    function doEarthSpike() {
+      if (game.mode !== 'playing' || game.spectating) return;
+      if (!spendCharge('earth', 'earthCd', Math.max(2.6, 6.8 - (shopData.cdLv || 0) * 0.42))) return;
+      heroSkillHop();
+      addFloatText(player.x + 36, player.y - 28, '🪨 THỔ ĐỘN!', '#fdba74');
+      setTimeout(() => {
+        if (game.mode !== 'playing') return;
+        game.shake = 18;
+        game.drumFlash = 0.45;
+        for (let i = 0; i < 8; i++) {
+          game.earthSpikes.push({
+            x: player.x + 70 + i * Math.max(68, (cw - player.x - 100) / 8),
+            y: groundY,
+            delay: i * 0.055,
+            life: 0.95,
+            maxH: 105 + (i % 3) * 42 + (i > 4 ? 32 : 0),
+            w: 44 + (i % 2) * 16,
+            hit: false
+          });
+        }
+        spawnWheatBurst(player.x + 70, groundY - 8, 14);
+        sfxDash();
+        if (typeof emitCoopAction === 'function') emitCoopAction('tornado');
+      }, 210);
+    }
+
     function doTornado() {
-      if (game.mode !== 'playing' || game.spectating || player.tornadoCd > 0) return;
-      player.tornadoCd = player.tornadoMaxCd;
+      if (game.mode !== 'playing' || game.spectating) return;
+      if (!spendCharge('tornado', 'tornadoCd', player.tornadoMaxCd)) return;
       player.muzzleFlash = 0.12;
       game.tornadoes.push({
         x: player.x + player.w + 10,
@@ -1288,6 +1488,10 @@
       const finalDmg = isCrit ? Math.round(dmg * 2) : dmg;
       if (isCrit) addFloatText(b.x + (Math.random() - 0.5) * 30, b.y - 26, `CHÍ MẠNG -${finalDmg}!`, '#fef08a');
       b.hp = Math.max(0, b.hp - finalDmg);
+      if (Math.random() < (isCrit ? 1 : 0.42)) {
+        const displayDmg = Math.round(finalDmg * 45);
+        addFloatText(b.x + (Math.random() - 0.5) * 70, b.y - b.r * 0.4 + (Math.random() - 0.5) * 40, `-${displayDmg}`, isCrit ? '#fef08a' : '#fdba74');
+      }
       b.hitFlash = 0.12;
       game.score += dmg;
       if (b.hp <= 0) {
@@ -1855,6 +2059,109 @@
       }
 
 
+      // Trống Đồng ult flash decay
+      if (game.drumFlash > 0) game.drumFlash = Math.max(0, game.drumFlash - dt * 1.4);
+
+      // Thổ Độn (Earth Spike Wave) update
+      // Multi-charge cooldown refills
+      const refill = (key, cdProp) => {
+        if ((player[cdProp] || 0) > 0) {
+          player[cdProp] = Math.max(0, player[cdProp] - dt);
+          if (player[cdProp] === 0 && player.charges && player.maxCharges) {
+            player.charges[key] = player.maxCharges[key];
+          }
+        }
+      };
+      refill('dash', 'dashCd');
+      refill('shield', 'shieldCd');
+      refill('tornado', 'tornadoCd');
+      refill('earth', 'earthCd');
+      refill('wheat', 'wheatCd');
+      refill('bamboo', 'bambooCd');
+
+      // Update Quạt Lúa waves
+      for (let i = (game.wheatWaves || []).length - 1; i >= 0; i--) {
+        const wv = game.wheatWaves[i];
+        wv.x += wv.vx * dt; wv.life -= dt; wv.hitTick -= dt;
+        if (wv.hitTick <= 0) {
+          wv.hitTick = 0.22;
+          if (game.boss && wv.x + wv.w > game.boss.x - game.boss.r && wv.x < game.boss.x + game.boss.r) {
+            damageBoss(16 + (shopData.level - 1) * 1.6 + shopData.dmgLv * 3);
+          }
+          for (let j = game.drones.length - 1; j >= 0; j--) {
+            if (Math.abs(game.drones[j].x - wv.x) < 62) {
+              spawnParticles(game.drones[j].x, game.drones[j].y, '#fde047', 10, 200);
+              game.drones.splice(j, 1); game.score += 30;
+            }
+          }
+        }
+        if (wv.life <= 0 || wv.x > cw + 120) game.wheatWaves.splice(i, 1);
+      }
+
+      // Update Phi Tre rising stalks -> split into flying segments!
+      for (let i = (game.bambooTrees || []).length - 1; i >= 0; i--) {
+        const bt = game.bambooTrees[i];
+        bt.h = Math.min(bt.maxH, bt.h + 520 * dt);
+        bt.timer -= dt;
+        if (bt.timer <= 0 && !bt.launched) {
+          bt.launched = true;
+          const segCount = 5;
+          for (let s = 0; s < segCount; s++) {
+            const sy = bt.y - 26 - s * (bt.maxH / segCount);
+            const tx = game.boss ? game.boss.x : cw + 80;
+            const ty = game.boss ? game.boss.y : sy;
+            const ang = Math.atan2(ty - sy, tx - bt.x);
+            game.bambooSegs.push({
+              x: bt.x, y: sy,
+              vx: Math.cos(ang) * (690 + s * 28),
+              vy: Math.sin(ang) * (690 + s * 28),
+              rot: ang, len: 34, life: 1.8
+            });
+          }
+          spawnParticles(bt.x, bt.y - bt.maxH * 0.5, '#86efac', 16, 220);
+          game.bambooTrees.splice(i, 1);
+        }
+      }
+      for (let i = (game.bambooSegs || []).length - 1; i >= 0; i--) {
+        const bs = game.bambooSegs[i];
+        bs.x += bs.vx * dt; bs.y += bs.vy * dt; bs.life -= dt;
+        if (game.boss && Math.hypot(bs.x - game.boss.x, bs.y - game.boss.y) < game.boss.r + 22) {
+          damageBoss(14 + shopData.dmgLv * 2.5 + (shopData.level - 1));
+          spawnParticles(bs.x, bs.y, '#4ade80', 10, 180);
+          game.bambooSegs.splice(i, 1);
+          continue;
+        }
+        if (bs.life <= 0 || bs.x > cw + 120 || bs.y < -80 || bs.y > ch + 80) {
+          game.bambooSegs.splice(i, 1);
+        }
+      }
+
+      if ((player.earthCd || 0) > 0) player.earthCd = Math.max(0, player.earthCd - dt);
+      const cdEarthEl = document.getElementById('cdEarth');
+      if (cdEarthEl) cdEarthEl.style.height = `${Math.min(100, ((player.earthCd || 0) / (player.earthMaxCd || 6.8)) * 100)}%`;
+      for (let i = game.earthSpikes.length - 1; i >= 0; i--) {
+        const sp = game.earthSpikes[i];
+        if (sp.delay > 0) { sp.delay -= dt; continue; }
+        sp.life -= dt;
+        // Destroy enemy bullets
+        for (let j = game.enemyBullets.length - 1; j >= 0; j--) {
+          const eb = game.enemyBullets[j];
+          if (Math.abs(eb.x - sp.x) < sp.w * 0.8 && eb.y > groundY - sp.maxH) {
+            spawnParticles(eb.x, eb.y, '#fb923c', 5, 120);
+            game.enemyBullets.splice(j, 1);
+          }
+        }
+        // Hit boss once per spike eruption for massive burst damage!
+        if (!sp.hit && game.boss && !game.boss.dying && Math.abs(game.boss.x - sp.x) < game.boss.r + sp.w * 0.9) {
+          sp.hit = true;
+          const dmg = 34 + (shopData.dmgLv || 0) * 5 + (shopData.level - 1) * 2.2;
+          damageBoss(dmg);
+          spawnParticles(sp.x, game.boss.y, '#f97316', 14, 230);
+          spawnWheatBurst(sp.x, groundY - 20, 10);
+        }
+        if (sp.life <= 0) game.earthSpikes.splice(i, 1);
+      }
+
       // Tornado cooldown & AI
       if (player.tornadoCd > 0) player.tornadoCd = Math.max(0, player.tornadoCd - dt);
       for (let i = game.tornadoes.length - 1; i >= 0; i--) {
@@ -2036,6 +2343,15 @@
       elCdDash.style.height = `${(player.dashCd / player.dashMaxCd) * 100}%`;
       elBtnDash.classList.toggle('cooling', player.dashCd > 0);
       elCdShield.style.height = `${(player.shieldCd / player.shieldMaxCd) * 100}%`;
+      if (player.charges) {
+        const setChg = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = 'x' + (player.charges[key] ?? 0); };
+        setChg('chgDash', 'dash'); setChg('chgTornado', 'tornado'); setChg('chgEarth', 'earth');
+        setChg('chgShield', 'shield'); setChg('chgWheat', 'wheat'); setChg('chgBamboo', 'bamboo');
+      }
+      const cdW = document.getElementById('cdWheat'), btnW = document.getElementById('btnWheat');
+      if (cdW && btnW) { cdW.style.height = `${Math.min(100, ((player.wheatCd || 0) / 4.6) * 100)}%`; btnW.classList.toggle('cooling', (player.wheatCd || 0) > 0); }
+      const cdB = document.getElementById('cdBamboo'), btnB = document.getElementById('btnBamboo');
+      if (cdB && btnB) { cdB.style.height = `${Math.min(100, ((player.bambooCd || 0) / 5.8) * 100)}%`; btnB.classList.toggle('cooling', (player.bambooCd || 0) > 0); }
       elBtnShield.classList.toggle('cooling', player.shieldCd > 0);
       const novaPct = Math.floor(player.novaCharge);
       elCdNova.style.height = `${100 - novaPct}%`;
@@ -2371,38 +2687,89 @@
         ctx.stroke();
         ctx.restore();
       }
-      if (kind === 0) {
-        // Bù Nhìn Rơm Khổng Lồ (Scarecrow)
-        ctx.fillStyle = '#78350f';
-        ctx.fillRect(-10, -b.r * 0.7, 20, b.r * 1.5);
-        ctx.fillRect(-b.r * 0.9, -12, b.r * 1.8, 14);
-        ctx.fillStyle = flash ? '#fff' : '#d97706';
-        ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 3;
+      if (kind === 0 || kind === 3 || kind === 6) {
+        // Bạch Xà Khổng Lồ (Giant White Serpent — Folk-Art Boss!)
+        const slither = Math.sin(performance.now() * 0.004) * 14;
+        // Coiled white dragon-serpent body
+        ctx.strokeStyle = flash ? '#fff' : '#e2e8f0';
+        ctx.lineWidth = 42;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.arc(0, -14, b.r * 0.65, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(b.r * 0.9, b.r * 0.9);
+        ctx.bezierCurveTo(b.r * 0.2, b.r * 0.9 + slither, b.r * 1.1, -10, 18, -22 + slither * 0.4);
         ctx.stroke();
-        // Straw Hat
-        ctx.fillStyle = '#a16207';
+        // Crimson folk pattern dots on scales
+        ctx.fillStyle = '#dc2626';
+        for (let k = 0; k < 4; k++) {
+          ctx.beginPath(); ctx.arc(38 + k * 14, -12 + k * 16 + slither * 0.3, 5, 0, Math.PI * 2); ctx.fill();
+        }
+        // Serpent Head
+        ctx.fillStyle = flash ? '#fff' : '#f8fafc';
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(-10, -24 + slither * 0.3, 44, 28, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Horns / Whiskers
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(14, -42 + slither * 0.3); ctx.quadraticCurveTo(36, -72, 18, -76); ctx.stroke();
+        // Glowing icy eye & fiery forked tongue
+        ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.arc(-26, -30 + slither * 0.3, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-28, -32 + slither * 0.3, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(-48, -16 + slither * 0.3); ctx.lineTo(-78 - Math.abs(slither), -12 + slither * 0.4); ctx.stroke();
+      } else if (kind === 1 || kind === 4 || kind === 7) {
+        // Chiến Xa Nhện Sắt (Giant Iron Spider Walker!)
+        const legSwing = Math.sin(performance.now() * 0.008) * 10;
+        ctx.strokeStyle = flash ? '#fff' : '#78350f';
+        ctx.lineWidth = 8; ctx.lineCap = 'round';
+        // 4 articulated spider legs
+        for (const side of [-1, 1]) {
+          for (let lg = 0; lg < 2; lg++) {
+            const hipX = side * 26;
+            const kneeX = side * (58 + lg * 16);
+            const kneeY = -12 + lg * 24 + (lg % 2 ? legSwing : -legSwing);
+            const footX = side * (72 + lg * 18);
+            const footY = 66 + (lg % 2 ? -legSwing : legSwing);
+            ctx.beginPath(); ctx.moveTo(hipX, 8); ctx.lineTo(kneeX, kneeY); ctx.lineTo(footX, footY); ctx.stroke();
+          }
+        }
+        // Main bronze-iron chassis
+        ctx.fillStyle = flash ? '#fff' : '#9a3412';
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-b.r * 0.72, -b.r * 0.56, b.r * 1.44, b.r * 0.96, 14); ctx.fill(); ctx.stroke();
+        // Cannon barrel pointing left
+        ctx.fillStyle = '#44403c'; ctx.fillRect(-b.r - 18, -10, 42, 18);
+        ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(-b.r - 18, -1, 7, 0, Math.PI * 2); ctx.fill();
+        // Glowing furnace eye
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(-12, -10, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(-14, -10, 5, 0, Math.PI * 2); ctx.fill();
+      } else if (kind === 2 || kind === 5 || kind === 8) {
+        // Bản Sao Bóng Tối — Doppelganger Lượm!
+        const hover = Math.sin(performance.now() * 0.006) * 8;
+        // Puppet strings rising up
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)'; ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.ellipse(0, -48, 56, 12, -0.08, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.roundRect(-24, -76, 48, 30, 8);
-        ctx.fill();
-        // Glowing eyes
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath(); ctx.arc(-14, -18, 7, 0, Math.PI * 2); ctx.arc(8, -18, 7, 0, Math.PI * 2); ctx.fill();
-      } else if (kind === 1) {
-        // Máy Gặt Nổi Loạn (Harvester Mech)
-        ctx.fillStyle = flash ? '#fff' : '#b91c1c';
-        ctx.strokeStyle = '#fca5a5';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(-b.r * 0.85, -b.r * 0.65, b.r * 1.7, b.r * 1.2, 16);
-        ctx.fill();
+        ctx.moveTo(-26, -b.r - 70); ctx.lineTo(-22, -20 + hover);
+        ctx.moveTo(0, -b.r - 70); ctx.lineTo(0, -48 + hover);
+        ctx.moveTo(26, -b.r - 70); ctx.lineTo(22, -20 + hover);
         ctx.stroke();
+        // Dark khaki puppet body
+        ctx.fillStyle = flash ? '#fff' : '#3f3f46';
+        ctx.beginPath(); ctx.roundRect(-24, -10 + hover, 48, 56, 10); ctx.fill();
+        // Tattered crimson scarf
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(-20, -10 + hover, 40, 10);
+        ctx.beginPath(); ctx.moveTo(16, -6 + hover); ctx.lineTo(44, 18 + hover); ctx.lineTo(28, 26 + hover); ctx.closePath(); ctx.fill();
+        // Pale wooden-doll head
+        ctx.fillStyle = flash ? '#fff' : '#e7d4b5';
+        ctx.beginPath(); ctx.arc(0, -34 + hover, 26, 0, Math.PI * 2); ctx.fill();
+        // Olive ca-lô cap + gold star
+        ctx.fillStyle = '#365314';
+        ctx.beginPath(); ctx.roundRect(-26, -62 + hover, 52, 18, 6); ctx.fill();
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(-6, -53 + hover, 4.5, 0, Math.PI * 2); ctx.fill();
+        // Eerie wide grin & glowing red eyes
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.arc(-10, -36 + hover, 4.5, 0, Math.PI * 2); ctx.arc(10, -36 + hover, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#18181b'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, -24 + hover, 12, 0.15, Math.PI - 0.15); ctx.stroke();
         // Spinning front harvester blade
         ctx.save();
         ctx.translate(-b.r * 0.8, 14);
@@ -2537,6 +2904,20 @@
         ctx.fillStyle = '#fff';
         ctx.beginPath(); ctx.arc(-18, -12, 10, 0, Math.PI * 2); ctx.fill();
       }
+      // Crisp Vietnamese boss name badge right above boss head
+      const bLabel = b.name || 'BOSS';
+      ctx.font = '900 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      const blw = ctx.measureText(bLabel).width + 14;
+      ctx.fillStyle = 'rgba(24, 10, 10, 0.85)';
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-blw / 2, -b.r - 40, blw, 19, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.fillText(bLabel, 0, -b.r - 27);
       ctx.restore();
     }
 
@@ -2564,15 +2945,60 @@
         }
       }
 
-      // Sun / Moon
+      // Folk-art Sun / Crescent Moon
       const sunX = cw * 0.78, sunY = ch * 0.21;
-      const sGrad = ctx.createRadialGradient(sunX, sunY, 16, sunX, sunY, 110);
+      const sGrad = ctx.createRadialGradient(sunX, sunY, 14, sunX, sunY, 125);
       sGrad.addColorStop(0, stage.sunGlow);
       sGrad.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = sGrad;
-      ctx.beginPath(); ctx.arc(sunX, sunY, 110, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = stage.sunCol;
-      ctx.beginPath(); ctx.arc(sunX, sunY, 44, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sunX, sunY, 125, 0, Math.PI * 2); ctx.fill();
+      if (stage.isNight) {
+        // Stylized Đông Hồ crescent moon
+        ctx.save();
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath(); ctx.arc(sunX, sunY, 38, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = stage.skyTop;
+        ctx.beginPath(); ctx.arc(sunX + 14, sunY - 8, 32, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.fillStyle = stage.sunCol;
+        ctx.beginPath(); ctx.arc(sunX, sunY, 42, 0, Math.PI * 2); ctx.fill();
+        // Subtle folk paper-cut halo ring
+        ctx.strokeStyle = 'rgba(254, 243, 199, 0.28)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(sunX, sunY, 54, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      // Folk-art painterly Trống Đồng mandala rotating softly in the sky during Boss fights (signature video motif!)
+      if (game.boss) {
+        const mdX = cw * 0.5, mdY = ch * 0.34;
+        const mdR = Math.min(cw, ch) * 0.34;
+        ctx.save();
+        ctx.translate(mdX, mdY);
+        ctx.rotate(performance.now() * 0.00035);
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.22)';
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.14)';
+        ctx.beginPath(); ctx.arc(0, 0, mdR, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 3; ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, mdR * 0.72, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < 12; i++) {
+          ctx.rotate(Math.PI / 6);
+          ctx.beginPath(); ctx.moveTo(mdR * 0.26, 0); ctx.lineTo(mdR * 0.96, 0); ctx.stroke();
+        }
+        ctx.restore();
+      } else if (!stage.isNight) {
+        // Warm golden diagonal Đông Hồ sunlight rays
+        ctx.save();
+        ctx.fillStyle = 'rgba(254, 243, 199, 0.08)';
+        for (let i = 0; i < 4; i++) {
+          const rx = cw * (0.18 + i * 0.2);
+          ctx.beginPath();
+          ctx.moveTo(rx, 0); ctx.lineTo(rx + 68, 0);
+          ctx.lineTo(rx - 90, groundY); ctx.lineTo(rx - 175, groundY);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
 
       // Drifting soft clouds
       ctx.fillStyle = stage.isNight ? 'rgba(148, 163, 184, 0.16)' : 'rgba(255, 255, 255, 0.62)';
@@ -2608,16 +3034,64 @@
       ctx.closePath();
       ctx.fill();
 
-      // Back lush dense wheat field (3 overlapping thick layers behind hero)
-      drawWheatLayer(0.36, groundY - 2, 68, stage.wheatBack, stage.hill2, 11, 5);
-      drawWheatLayer(0.52, groundY + 2, 54, stage.wheatBack, stage.wheatFront, 10, 7);
-      drawWheatLayer(0.72, groundY + 6, 40, stage.grass, stage.wheatFront, 9, 8);
+      // Distant Vietnamese village pagoda (mái đình làng) silhouettes along rolling hills
+      const pgOff = -(game.scrollX * 0.14) % 520;
+      ctx.save();
+      ctx.fillStyle = stage.isNight ? 'rgba(30, 18, 22, 0.65)' : 'rgba(92, 42, 24, 0.34)';
+      for (let x = pgOff - 100; x < cw + 520; x += 520) {
+        const py = groundY - 46;
+        // Curved traditional temple roof
+        ctx.beginPath();
+        ctx.moveTo(x - 36, py + 8);
+        ctx.quadraticCurveTo(x - 20, py - 14, x, py - 24);
+        ctx.quadraticCurveTo(x + 20, py - 14, x + 36, py + 8);
+        ctx.closePath(); ctx.fill();
+        ctx.fillRect(x - 22, py + 8, 44, 28);
+      }
+      ctx.restore();
 
-      // Country dirt path / ground
+      // Swaying folk-art bamboo silhouettes behind the hills (matches video aesthetic)
+      const bOff = -(game.scrollX * 0.2) % 260;
+      const bSway = Math.sin(performance.now() * 0.0014) * 5;
+      ctx.save();
+      ctx.strokeStyle = stage.isNight ? 'rgba(20, 40, 32, 0.65)' : 'rgba(42, 72, 48, 0.42)';
+      ctx.fillStyle = stage.isNight ? 'rgba(28, 56, 44, 0.65)' : 'rgba(54, 92, 58, 0.42)';
+      for (let x = bOff - 120; x < cw + 260; x += 260) {
+        for (let i = 0; i < 3; i++) {
+          const bx = x + i * 16;
+          const bh = 115 + (i % 2) * 32;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(bx, groundY - 8);
+          ctx.quadraticCurveTo(bx + bSway * 0.5, groundY - bh * 0.55, bx + bSway + i * 2, groundY - bh);
+          ctx.stroke();
+          // Bamboo leaf clusters
+          for (let ly = 0.55; ly <= 0.98; ly += 0.22) {
+            const tx = bx + bSway * ly + i * 1.4;
+            const ty = groundY - bh * ly;
+            ctx.beginPath(); ctx.ellipse(tx - 10, ty - 2, 11, 3.2, -0.35, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(tx + 10, ty + 2, 11, 3.2, 0.35, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+      ctx.restore();
+
+      // Back lush dense wheat field (3 overlapping thick layers behind hero)
+      drawWheatLayer(0.36, groundY - 2, 74, stage.wheatBack, stage.hill2, 12, 5);
+      drawWheatLayer(0.52, groundY + 2, 60, stage.wheatBack, stage.wheatFront, 11, 7);
+      drawWheatLayer(0.72, groundY + 7, 46, stage.grass, stage.wheatFront, 10, 9);
+
+      // Country dirt path / folk-art earth cutaway strata
       ctx.fillStyle = stage.ground;
       ctx.fillRect(-30, groundY, cw + 60, ch - groundY + 40);
       ctx.fillStyle = stage.grass;
       ctx.fillRect(-30, groundY, cw + 60, 10);
+      // Warm cream-gold folk border line separating field and road
+      ctx.fillStyle = 'rgba(253, 230, 138, 0.45)';
+      ctx.fillRect(-30, groundY + 10, cw + 60, 2);
+      // Deep soil stratum below
+      ctx.fillStyle = 'rgba(28, 16, 8, 0.38)';
+      ctx.fillRect(-30, groundY + 46, cw + 60, ch - groundY);
 
       // Dirt path pebbles
       const gOff = -(game.scrollX % 76);
@@ -2851,9 +3325,49 @@
         ctx.shadowBlur = 0;
       }
 
-      // Foreground lush dense swaying golden wheat stalks
-      drawWheatLayer(1.06, ch + 2, 62, stage.wheatBack, stage.wheatFront, 13, 9);
-      drawWheatLayer(1.24, ch + 6, 46, stage.grass, stage.wheatFront, 11, 11);
+      // Draw Quạt Lúa golden upward waves
+      for (const wv of (game.wheatWaves || [])) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, wv.life * 1.1);
+        const wg = ctx.createLinearGradient(wv.x, wv.y - wv.h, wv.x + wv.w, wv.y);
+        wg.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
+        wg.addColorStop(0.6, 'rgba(245, 158, 11, 0.72)');
+        wg.addColorStop(1, 'rgba(180, 83, 9, 0.15)');
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.moveTo(wv.x - 10, wv.y + 8);
+        ctx.quadraticCurveTo(wv.x + wv.w * 0.4, wv.y - wv.h * 1.08, wv.x + wv.w, wv.y - wv.h * 0.45);
+        ctx.quadraticCurveTo(wv.x + wv.w * 0.65, wv.y, wv.x - 10, wv.y + 8);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+      // Draw rising tall bamboo stalks (Phi Tre)
+      for (const bt of (game.bambooTrees || [])) {
+        ctx.save();
+        ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#86efac'; ctx.lineWidth = 2;
+        ctx.fillRect(bt.x - 7, bt.y - bt.h, 14, bt.h);
+        for (let ny = 24; ny < bt.h; ny += 28) {
+          ctx.beginPath(); ctx.moveTo(bt.x - 9, bt.y - ny); ctx.lineTo(bt.x + 9, bt.y - ny); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      // Draw flying bamboo segments!
+      for (const bs of (game.bambooSegs || [])) {
+        ctx.save();
+        ctx.translate(bs.x, bs.y); ctx.rotate(bs.rot);
+        ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#dcfce7'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.roundRect(-bs.len / 2, -5.5, bs.len, 11, 4); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Interwoven wheat stalks passing RIGHT IN FRONT of Lượm's legs & waist!
+      ctx.save();
+      ctx.globalAlpha = 0.68;
+      drawWheatLayer(0.95, groundY + 12, 48, stage.wheatBack, stage.wheatFront, 13, 10);
+      ctx.restore();
+      // Foreground swaying golden wheat stalks (balanced for smooth FPS)
+      drawWheatLayer(1.06, ch + 2, 66, stage.wheatBack, stage.wheatFront, 14, 10);
+      drawWheatLayer(1.24, ch + 6, 50, stage.grass, stage.wheatFront, 12, 11);
 
       // Flying Wheat Blade Particles
       for (const wp of game.wheatParticles) {
@@ -2886,6 +3400,55 @@
         ctx.restore();
       }
 
+      // Thổ Độn (Jagged Earth Spike Wave)
+      if (game.earthSpikes && game.earthSpikes.length) {
+        for (const sp of game.earthSpikes) {
+          if (sp.delay > 0) continue;
+          const p = Math.min(1, sp.life / 0.95);
+          const rise = p > 0.72 ? (1 - p) / 0.28 : (p < 0.25 ? p / 0.25 : 1);
+          const h = sp.maxH * rise;
+          ctx.save();
+          ctx.translate(sp.x, sp.y);
+          // Main jagged rock spike
+          const rg = ctx.createLinearGradient(0, -h, 0, 0);
+          rg.addColorStop(0, '#fef08a');
+          rg.addColorStop(0.18, '#9a3412');
+          rg.addColorStop(0.7, '#572814');
+          rg.addColorStop(1, '#29150b');
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.moveTo(-sp.w * 0.6, 8);
+          ctx.lineTo(-sp.w * 0.12, -h);
+          ctx.lineTo(sp.w * 0.16, -h * 0.72);
+          ctx.lineTo(sp.w * 0.58, 8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Trống Đồng Folk-Art Ult Flash
+      if (game.drumFlash > 0) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(0.65, game.drumFlash * 0.65);
+        ctx.translate(cw / 2, ch * 0.45);
+        ctx.rotate(performance.now() * 0.002);
+        const dr = Math.min(cw, ch) * 0.42;
+        ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.arc(0, 0, dr, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
+        ctx.setLineDash([14, 12]);
+        ctx.beginPath(); ctx.arc(0, 0, dr * 0.72, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        for (let r = 0; r < 12; r++) {
+          ctx.rotate(Math.PI / 6);
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(-8, -dr * 0.48); ctx.lineTo(8, -dr * 0.48); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
+
       // Screen Flash FX
       if (game.novaFlash > 0) {
         ctx.fillStyle = `rgba(254, 249, 195, ${game.novaFlash * 0.7})`;
@@ -2898,6 +3461,126 @@
 
       ctx.restore();
     }
+
+
+    // =========================================================================
+    // OPTIONAL HAND-GESTURE CAMERA CONTROL (Motion-Zone Detection, Offline!)
+    // =========================================================================
+    let camActive = false;
+    let camStream = null;
+    let camLoopId = 0;
+    let prevCamFrame = null;
+    let lastCamJump = 0, lastCamEarth = 0, lastCamDash = 0, lastCamTornado = 0, lastCamShield = 0, lastCamNova = 0;
+    const camCanvas = document.createElement('canvas');
+    camCanvas.width = 64; camCanvas.height = 48;
+    const camCtx = camCanvas.getContext('2d', { willReadFrequently: true });
+    const elCamPip = document.getElementById('camPip');
+    const elCamVideo = document.getElementById('camVideo');
+    const elCamStatus = document.getElementById('camStatus');
+
+    function stopCamCtrl() {
+      camActive = false;
+      if (camLoopId) { cancelAnimationFrame(camLoopId); camLoopId = 0; }
+      if (camStream) { camStream.getTracks().forEach(tr => tr.stop()); camStream = null; }
+      if (elCamPip) elCamPip.classList.add('hidden');
+      prevCamFrame = null;
+    }
+
+    function processCamMotion() {
+      if (!camActive) return;
+      if (elCamVideo && elCamVideo.readyState >= 2) {
+        camCtx.drawImage(elCamVideo, 0, 0, 64, 48);
+        const frame = camCtx.getImageData(0, 0, 64, 48).data;
+        if (prevCamFrame) {
+          let topMotion = 0, botMotion = 0, leftMotion = 0, rightMotion = 0;
+          let topRightMotion = 0, centerMotion = 0, totalMotion = 0;
+          for (let y = 0; y < 48; y += 2) {
+            for (let x = 0; x < 64; x += 2) {
+              const i = (y * 64 + x) * 4;
+              const diff = Math.abs(frame[i] - prevCamFrame[i]) + Math.abs(frame[i + 1] - prevCamFrame[i + 1]);
+              if (diff > 48) {
+                totalMotion++;
+                // Mirrored selfie video: x < 22 is user's RIGHT, x > 42 is user's LEFT
+                if (y < 16) {
+                  topMotion++;
+                  if (x < 24) topRightMotion++;
+                } else if (y >= 32) {
+                  botMotion++;
+                } else {
+                  if (x >= 22 && x <= 42) centerMotion++;
+                  else if (x < 22) rightMotion++;
+                }
+                if (x > 42 && y < 32) leftMotion++;
+              }
+            }
+          }
+          const now = performance.now();
+          if (game.mode === 'playing') {
+            if (totalMotion > 115 && now - lastCamEarth > 1800) {
+              lastCamEarth = now;
+              doEarthSpike();
+              if (elCamStatus) elCamStatus.textContent = '🪨 THỔ ĐỘN!';
+            } else if (centerMotion > 34 && game.nova >= 100 && now - lastCamNova > 1500) {
+              lastCamNova = now;
+              doNova();
+              if (elCamStatus) elCamStatus.textContent = '⚡ SIÊU TIA!';
+            } else if (topRightMotion > 20 && now - lastCamDash > 900) {
+              lastCamDash = now;
+              doDash();
+              if (elCamStatus) elCamStatus.textContent = '💨 LƯỚT!';
+            } else if (leftMotion > 28 && now - lastCamTornado > 1100) {
+              lastCamTornado = now;
+              doTornado();
+              if (elCamStatus) elCamStatus.textContent = '🌀 LỐC!';
+            } else if (botMotion > 28 && now - lastCamShield > 1200) {
+              lastCamShield = now;
+              doShield();
+              if (elCamStatus) elCamStatus.textContent = '🛡️ KHIÊN!';
+            } else if (topMotion > 26 && now - lastCamJump > 520) {
+              lastCamJump = now;
+              doJump();
+              if (elCamStatus) elCamStatus.textContent = '⬆️ NHẢY!';
+            } else if (rightMotion > 24) {
+              fireBullet();
+              if (elCamStatus) elCamStatus.textContent = '🪭 BẮN QUẠT!';
+            }
+          }
+        }
+        prevCamFrame = new Uint8ClampedArray(frame);
+      }
+      camLoopId = requestAnimationFrame(processCamMotion);
+    }
+
+    const _btnWheat = document.getElementById('btnWheat');
+    if (_btnWheat) _btnWheat.addEventListener('pointerdown', (e) => { e.preventDefault(); doWheatFan(); });
+    const _btnBamboo = document.getElementById('btnBamboo');
+    if (_btnBamboo) _btnBamboo.addEventListener('pointerdown', (e) => { e.preventDefault(); doBambooStrike(); });
+    window.addEventListener('keydown', (e) => {
+      const k = (e.key || '').toLowerCase();
+      if (k === 'e' || k === 'q') doWheatFan();
+      if (k === 'r' || k === 'f') doBambooStrike();
+    });
+    const _btnCam = document.getElementById('btnCamCtrl');
+    if (_btnCam) _btnCam.addEventListener('click', async () => {
+      if (camActive) { stopCamCtrl(); return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showBanner('Trình duyệt này chưa hỗ trợ Camera!', 2.2);
+        return;
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 160, height: 120 }, audio: false });
+        elCamVideo.srcObject = camStream;
+        elCamPip.classList.remove('hidden');
+        camActive = true;
+        elCamStatus.textContent = '🖐️ Vẫy tay để chơi!';
+        showBanner('🖐️ Giơ cao = Nhảy • Vẫy tay = Bắn • 2 tay = Thổ Độn!', 3.0);
+        processCamMotion();
+      } catch (err) {
+        showBanner('Chưa cấp quyền Camera — vẫn chơi cảm ứng bình thường!', 2.4);
+      }
+    });
+    const _btnCamClose = document.getElementById('btnCamClose');
+    if (_btnCamClose) _btnCamClose.addEventListener('click', stopCamCtrl);
 
     // =========================================================================
     // MAIN LOOP
@@ -3457,13 +4140,99 @@
     });
 
     document.getElementById('btnTornado').addEventListener('pointerdown', e => { e.preventDefault(); doTornado(); });
+    document.getElementById('btnEarth').addEventListener('pointerdown', e => { e.preventDefault(); doEarthSpike(); });
 
     // =========================================================================
     // CONTROLS
     // =========================================================================
     document.getElementById('btnStart').addEventListener('click', startGame);
-    document.getElementById('btnPlayAgain').addEventListener('click', startGame);
-    document.getElementById('btnRestartPause').addEventListener('click', startGame);
+    // =========================================================================
+    // AUTO-SAVE PROGRESS & HOME BUTTON (v19)
+    // =========================================================================
+    const SAVE_RUN_KEY = 'chu_be_luom_save_v19';
+
+    function saveRunProgress() {
+      if (!game || (game.mode !== 'playing' && game.mode !== 'paused')) return;
+      if (game.stageIdx === 0 && (game.dist || 0) < 15 && (game.score || 0) < 10) return;
+      try {
+        localStorage.setItem(SAVE_RUN_KEY, JSON.stringify({
+          stageIdx: game.stageIdx || 0,
+          dist: Math.floor(game.dist || 0),
+          score: Math.floor(game.score || 0),
+          hp: Math.max(1, player.hp || 1),
+          maxHp: player.maxHp || 3,
+          starsCollected: game.starsCollected || 0,
+          novaCharge: Math.min(100, player.novaCharge || 0),
+          ts: Date.now()
+        }));
+      } catch (err) {}
+    }
+
+    function loadRunProgress() {
+      try {
+        const raw = localStorage.getItem(SAVE_RUN_KEY);
+        if (!raw) return null;
+        const d = JSON.parse(raw);
+        if (typeof d.stageIdx !== 'number' || d.hp <= 0) return null;
+        return d;
+      } catch (err) { return null; }
+    }
+
+    function clearRunProgress() {
+      try { localStorage.removeItem(SAVE_RUN_KEY); } catch (err) {}
+    }
+
+    function refreshContinueBtn() {
+      const btn = document.getElementById('btnContinueSaved');
+      if (!btn) return;
+      const d = loadRunProgress();
+      if (d) {
+        btn.textContent = `▶️ TIẾP TỤC (Màn ${d.stageIdx + 1} • ${d.dist}m • ${d.score}đ)`;
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function goHome() {
+      saveRunProgress();
+      game.mode = 'menu';
+      const po = document.getElementById('pauseOverlay'); if (po) po.classList.add('hidden');
+      const go = document.getElementById('endOverlay'); if (go) go.classList.add('hidden');
+      const cb = document.getElementById('controlsBar'); if (cb) cb.classList.add('hidden');
+      const so = document.getElementById('startOverlay'); if (so) so.classList.remove('hidden');
+      refreshContinueBtn();
+    }
+
+    function resumeSavedRun() {
+      const d = loadRunProgress();
+      if (!d) { startGame(); return; }
+      startGame();
+      game.stageIdx = Math.max(0, Math.min(MAX_STAGES - 1, d.stageIdx || 0));
+      game.dist = d.dist || 0;
+      game.score = d.score || 0;
+      game.starsCollected = d.starsCollected || 0;
+      player.maxHp = Math.max(3, d.maxHp || player.maxHp || 3);
+      player.hp = Math.max(1, Math.min(player.maxHp, d.hp || player.maxHp));
+      player.novaCharge = Math.max(0, Math.min(100, d.novaCharge || 0));
+      showBanner(`▶️ TIẾP TỤC Màn ${game.stageIdx + 1} • ${game.dist}m`, 2.4);
+    }
+
+    const _btnCont = document.getElementById('btnContinueSaved');
+    if (_btnCont) _btnCont.addEventListener('click', resumeSavedRun);
+    const _btnHomeP = document.getElementById('btnHomePause');
+    if (_btnHomeP) _btnHomeP.addEventListener('click', goHome);
+    const _btnHomeE = document.getElementById('btnHomeEnd');
+    if (_btnHomeE) _btnHomeE.addEventListener('click', goHome);
+
+    // Periodic auto-save + tab close / app switch save
+    setInterval(() => { if (game.mode === 'playing') saveRunProgress(); }, 5000);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) saveRunProgress(); });
+    window.addEventListener('beforeunload', saveRunProgress);
+    refreshContinueBtn();
+
+    document.getElementById('btnPlayAgain').addEventListener('click', () => { clearRunProgress(); startGame(); });
+    document.getElementById('btnRestartPause').addEventListener('click', () => { clearRunProgress(); startGame(); });
     document.getElementById('btnResume').addEventListener('click', () => {
       game.mode = 'playing';
       elPauseOverlay.classList.add('hidden');
@@ -3505,6 +4274,7 @@
       if (e.code === 'KeyL' || e.code === 'KeyX') doShield();
       if (e.code === 'KeyU' || e.code === 'KeyC') doNova();
       if (e.code === 'KeyI' || e.code === 'KeyV') doTornado();
+      if (e.code === 'KeyO' || e.code === 'KeyB') doEarthSpike();
       if (e.code === 'KeyP' || e.code === 'Escape') {
         if (game.mode === 'playing') { game.mode = 'paused'; elPauseOverlay.classList.remove('hidden'); }
         else if (game.mode === 'paused') { game.mode = 'playing'; elPauseOverlay.classList.add('hidden'); }
